@@ -225,7 +225,51 @@ pnpm --config.engine-strict=false install
 
 ---
 
-## 4. Offene To-dos
+## 4. Auto-Update deaktiviert (wichtig!)
+
+Der Upstream-`AppUpdater` (`src/main/app-updater.ts`) fragt hartkodierte
+Chatbox-Feed-URLs ab, lädt Updates automatisch und installiert sie beim
+Beenden — der Custom-Build würde sich also selbst durch die offizielle
+Version ersetzen. Deshalb:
+
+- `src/main/app-updater.ts` ist gestubb't: IPC-Handler (`updater:check`,
+  `install-update`) bleiben registriert, aber als No-Ops; `tryUpdate()`
+  gibt immer `null` zurück.
+- `electron-builder.yml` hat keine `publish`-Sektion mehr — es wird kein
+  echtes Update-Feed-Config mehr erzeugt. electron-builder schreibt trotzdem
+  eine generische `app-update.yml` (Default GitHub) **nach** afterPack in
+  das Bundle; diese Datei ist inert, weil `electron-updater` nirgends mehr
+  importiert wird und nichts `checkForUpdates()` aufruft (verifiziert).
+- Updates am Fork: manuell bauen und `.app`-Bundle ersetzen.
+
+---
+
+## 5. Daten (gemeinsam mit der offiziellen App)
+
+Beide Apps haben die Bundle-ID `xyz.chatboxapp.app` und nutzen dasselbe
+Electron-User-Data-Verzeichnis:
+
+```
+~/Library/Application Support/xyz.chatboxapp.app/
+```
+
+Dort liegen **alle** Daten (kein Import/Export nötig):
+- `IndexedDB/` — Sessions/Chats
+- `Local Storage/` + `config.json` — Einstellungen
+- `chatbox-databases/chatbox_kb.db` — Knowledge Base (SQLite)
+- `chatbox-databases/chatbox_session_rag*.db` — RAG-Index
+- `chatbox-blobs/` — Anhänge
+
+Regeln:
+- **Nie beide Apps gleichzeitig laufen lassen** (SQLite-WAL/IndexedDB-Locks).
+- Vor dem ersten Start des Custom-Builds Backup ziehen
+  (`cp -a ... xyz.chatboxapp.app.backup`).
+- Deinstallieren der offiziellen App (Papierkorb) berührt dieses
+  Verzeichnis nicht — Daten bleiben.
+
+---
+
+## 6. Offene To-dos
 
 - [ ] GitHub-Fork erstellen (macht der Nutzer selbst), Remote `origin`
       setzen und `main` pushen

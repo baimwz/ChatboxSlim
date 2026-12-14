@@ -119,9 +119,6 @@ directories:
 extraResources:
   - ./assets/**
 
-publish:
-  - provider: s3
-    bucket: chatbox
-    endpoint: https://208624959c9d215edea0720162a740c1.r2.cloudflarestorage.com
-    path: /releases
-    channel: ${env.UPDATE_CHANNEL}
+# Custom build: no `publish` config on purpose. electron-builder then does not
+# generate app-update.yml in the bundle, and src/main/app-updater.ts is stubbed
+# out — the fork must never auto-update itself to the official release.
