@@ -1,6 +1,22 @@
 import type { PlatformType } from '../platform'
-import type { BuiltinProviderBaseInfo } from '../types'
+import { type BuiltinProviderBaseInfo, ModelProviderEnum } from '../types'
 import type { ProviderDefinition, ProviderDefinitionInput } from './types'
+
+/**
+ * Built-in providers kept in this build. Everything else is hidden from the
+ * settings UI and model selectors (model creation still resolves any provider
+ * definition, so sessions pinned to a hidden provider keep working).
+ * Custom providers are separate and unaffected.
+ */
+export const ENABLED_BUILTIN_PROVIDER_IDS: ReadonlySet<string> = new Set<string>([
+  ModelProviderEnum.OpenRouter,
+  ModelProviderEnum.Ollama,
+  ModelProviderEnum.LMStudio,
+])
+
+export function isEnabledBuiltinProvider(id: string): boolean {
+  return ENABLED_BUILTIN_PROVIDER_IDS.has(id)
+}
 
 const providerRegistry = new Map<string, ProviderDefinition>()
 
@@ -42,12 +58,14 @@ export function clearProviderRegistry(): void {
 }
 
 export function getSystemProviders(): BuiltinProviderBaseInfo[] {
-  return getAllProviders().map((def) => ({
-    id: def.id as BuiltinProviderBaseInfo['id'],
-    name: def.name,
-    type: def.type,
-    description: def.description,
-    urls: def.urls,
-    defaultSettings: def.defaultSettings,
-  }))
+  return getAllProviders()
+    .filter((def) => isEnabledBuiltinProvider(def.id))
+    .map((def) => ({
+      id: def.id as BuiltinProviderBaseInfo['id'],
+      name: def.name,
+      type: def.type,
+      description: def.description,
+      urls: def.urls,
+      defaultSettings: def.defaultSettings,
+    }))
 }

@@ -18,7 +18,6 @@ import {
   IconPalette,
   type IconProps,
   IconRobotFace,
-  IconSparkles,
   IconStack2,
   IconTool,
   IconWand,
@@ -88,7 +87,7 @@ export function getSettingsNavGroups(): SettingsNavGroup[] {
   ]
 
   return [
-    { title: 'Account', items: [{ key: 'chatbox-ai', label: 'Chatbox AI', noTranslate: true, icon: IconSparkles }] },
+    // The Chatbox AI account section is disabled in this build (local providers only).
     {
       title: 'Models',
       items: [

@@ -6,19 +6,52 @@ describe('projectProviderCatalog', () => {
   it('keeps catalog, configuration, runtime support and selectability distinct', () => {
     const settings = createDefaultSettings()
     settings.providers = {
-      openai: {
+      openrouter: {
         apiKey: 'key',
         models: [{ modelId: 'gpt-test' }],
       },
     }
 
-    const openai = projectProviderCatalog(settings, 'mobile').find((provider) => provider.id === 'openai')
+    const openrouter = projectProviderCatalog(settings, 'mobile').find((provider) => provider.id === 'openrouter')
 
-    expect(openai).toMatchObject({
+    expect(openrouter).toMatchObject({
       configured: true,
       runtimeSupported: true,
       selectable: true,
     })
+  })
+
+  it('limits the built-in catalog to local / bring-your-own-key providers', () => {
+    const settings = createDefaultSettings()
+    settings.licenseKey = 'license'
+    settings.providers = {
+      'chatbox-ai': { models: [{ modelId: 'gateway-model' }] },
+      openai: { apiKey: 'key' },
+      deepseek: { apiKey: 'key' },
+    }
+
+    const catalog = projectProviderCatalog(settings, 'mobile')
+    const builtinIds = catalog.filter((provider) => !provider.isCustom).map((provider) => provider.id)
+
+    // Chatbox AI and every other cloud built-in stays out of the UI; only
+    // OpenRouter plus the local runtimes (Ollama, LM Studio) remain.
+    expect(builtinIds.sort()).toEqual(['lm-studio', 'ollama', 'openrouter'])
+    expect(settings.providers['chatbox-ai']?.models?.[0]).toEqual({ modelId: 'gateway-model' })
+  })
+
+  it('projects models resolved the same way as model creation', () => {
+    const settings = createDefaultSettings()
+    settings.providers = {
+      openrouter: {
+        apiKey: 'key',
+        models: [{ modelId: 'nvidia/nemotron-3-ultra-550b-a55b', capabilities: [] }],
+      },
+    }
+
+    const catalog = projectProviderCatalog(settings, 'mobile')
+    const openrouter = catalog.find((provider) => provider.id === 'openrouter')
+
+    expect(openrouter?.models[0]?.capabilities).toEqual(expect.arrayContaining(['tool_use', 'reasoning']))
   })
 
   it('projects custom providers from the settings envelope', () => {
@@ -39,22 +72,5 @@ describe('projectProviderCatalog', () => {
       runtimeSupported: true,
       selectable: true,
     })
-  })
-
-  it('projects models resolved the same way as model creation', () => {
-    const settings = createDefaultSettings()
-    settings.licenseKey = 'license'
-    settings.providers = {
-      'chatbox-ai': { models: [{ modelId: 'gateway-model' }, { modelId: 'plain', capabilities: [] }] },
-      deepseek: { apiKey: 'key', models: [{ modelId: 'deepseek-reasoner', capabilities: ['tool_use'] }] },
-    }
-
-    const catalog = projectProviderCatalog(settings, 'mobile')
-    const chatbox = catalog.find((provider) => provider.id === 'chatbox-ai')
-    const deepseek = catalog.find((provider) => provider.id === 'deepseek')
-
-    expect(chatbox?.models.map((model) => model.capabilities)).toEqual([['tool_use'], []])
-    expect(deepseek?.models[0]?.capabilities).toEqual(expect.arrayContaining(['tool_use', 'reasoning']))
-    expect(settings.providers['chatbox-ai']?.models?.[0]).toEqual({ modelId: 'gateway-model' })
   })
 })

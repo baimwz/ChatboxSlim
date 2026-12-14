@@ -11,11 +11,13 @@ import { bindReasoningReplaySource } from './reasoning-replay-source'
 import {
   clearProviderRegistry,
   defineProvider,
+  ENABLED_BUILTIN_PROVIDER_IDS,
   getAllProviders,
   getProviderDefinition,
   getProviderDisplayName,
   getSystemProviders,
   hasProvider,
+  isEnabledBuiltinProvider,
   isProviderAvailableOnPlatform,
 } from './registry'
 import type { CreateModelConfig, ProviderDefinition, ProviderDefinitionInput } from './types'
@@ -26,11 +28,13 @@ export { type ProviderCatalogProjection, projectProviderCatalog } from './catalo
 export {
   clearProviderRegistry,
   defineProvider,
+  ENABLED_BUILTIN_PROVIDER_IDS,
   getAllProviders,
   getProviderDefinition,
   getProviderDisplayName,
   getSystemProviders,
   hasProvider,
+  isEnabledBuiltinProvider,
   isProviderAvailableOnPlatform,
 }
 export type { CreateModelConfig, ProviderDefinition, ProviderDefinitionInput }

@@ -2,7 +2,7 @@ import deepmerge from 'deepmerge'
 import { createDefaultSettings, getDefaultDocumentParser, type SettingsHostDefaults } from './settings-defaults'
 import { type Settings, SettingsSchema } from './settings-schema'
 
-export const SETTINGS_PERSIST_VERSION = 9
+export const SETTINGS_PERSIST_VERSION = 10
 
 /** Compaction threshold persisted as the default by settings versions up to 7. */
 const VERSION_7_DEFAULT_COMPACTION_THRESHOLD = 0.6
@@ -98,6 +98,15 @@ export function migrateSettings(persisted: unknown, version: number, host: Setti
   // layout as bubbles, so they keep bubbles; only fresh installs, which have no stored settings, start classic.
   if (shouldRunMigration(8) && (persisted as Record<string, unknown> | null | undefined)?.messageLayout == null) {
     settings.messageLayout = 'bubble'
+  }
+
+  // Version 10 drops the Chatbox AI search backend ('build-in'), which requires a Chatbox
+  // account. Existing users fall back to the free Bing provider.
+  if (shouldRunMigration(10)) {
+    const extension = settings.extension as { webSearch?: { provider?: string } } | undefined
+    if (extension?.webSearch?.provider === 'build-in') {
+      extension.webSearch.provider = 'bing'
+    }
   }
 
   const extension = settings.extension as { documentParser?: { type?: string } } | undefined

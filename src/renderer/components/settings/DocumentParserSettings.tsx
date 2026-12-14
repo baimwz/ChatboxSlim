@@ -14,7 +14,8 @@ const ALL_PARSER_OPTIONS: {
   desktopOnly?: boolean
 }[] = [
   { value: 'local', label: 'Local' },
-  { value: 'chatbox-ai', label: 'Chatbox AI' },
+  // 'chatbox-ai' (Chatbox AI cloud parsing, needs an account) is disabled in this
+  // build (local providers only). The option stays out of the UI; stored values keep working.
   { value: 'mineru', label: 'MinerU', desktopOnly: true }, // Only available on desktop (requires IPC)
   { value: 'deepseek', label: 'DeepSeek' },
 ]

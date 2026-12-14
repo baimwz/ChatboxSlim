@@ -9,3 +9,9 @@ export const WEB_SEARCH_PROVIDERS = [
 ] as const
 
 export type WebSearchProviderValue = (typeof WEB_SEARCH_PROVIDERS)[number]['value']
+
+/**
+ * Providers offered in the settings UI. The Chatbox AI backend ('build-in')
+ * needs a Chatbox account and is disabled in this build; Bing and the rest stay.
+ */
+export const WEB_SEARCH_PROVIDER_OPTIONS = WEB_SEARCH_PROVIDERS.filter((provider) => provider.value !== 'build-in')

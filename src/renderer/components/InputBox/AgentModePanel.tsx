@@ -44,7 +44,6 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { trackAgentModeSelect, trackSmartSwitchingClick, trackWebSearchClick } from '@/analytics/agent-mode'
-import { rendererApplication } from '@/app/renderer-application'
 import { AppTooltip as Tooltip } from '@/components/ui/tooltip'
 import { useKnowledgeBases } from '@/hooks/knowledge-base'
 import { useMCPServerStatus, useToggleMCPServer } from '@/hooks/mcp'
@@ -54,7 +53,7 @@ import { navigateToSettings } from '@/modals/settings-navigation'
 import { BUILTIN_MCP_SERVERS } from '@/packages/mcp/builtin'
 import { skillsController, subscribeSkillsChanged } from '@/packages/skills/controller'
 import { getWebSearchConfigurationIssue } from '@/packages/web-search/configuration-issue'
-import { WEB_SEARCH_PROVIDERS, type WebSearchProviderValue } from '@/packages/web-search/constants'
+import { WEB_SEARCH_PROVIDER_OPTIONS, type WebSearchProviderValue } from '@/packages/web-search/constants'
 import platform from '@/platform'
 import { useHasValidatedLicense } from '@/stores/premiumActions'
 import { setSessionAgentMode, useSessionAgentMode } from '@/stores/session/agent-mode'
@@ -224,7 +223,7 @@ const AgentModePanel = forwardRef<AgentModePanelHandle, AgentModePanelProps>(fun
   const providerSettings = useSettingsStore((s) => s.providers)
   const licenseKey = useSettingsStore((s) => s.licenseKey)
   const webSearchProviderLabel =
-    WEB_SEARCH_PROVIDERS.find((p) => p.value === webSearchProvider)?.label ?? webSearchProvider
+    WEB_SEARCH_PROVIDER_OPTIONS.find((p) => p.value === webSearchProvider)?.label ?? webSearchProvider
   const webSearchConfigurationIssue = webBrowsingMode
     ? getWebSearchConfigurationIssue({ extension: { webSearch }, providers: providerSettings, licenseKey })
     : null
@@ -264,7 +263,7 @@ const AgentModePanel = forwardRef<AgentModePanelHandle, AgentModePanelProps>(fun
   // Skills state
   const [skills, setSkills] = useState<Array<{ name: string; description: string }>>([])
   const [skillsLoading, setSkillsLoading] = useState(false)
-  const [skillsVersion, setSkillsVersion] = useState(0)
+  const [_skillsVersion, setSkillsVersion] = useState(0)
   const enabledSkillNames = useSettingsStore((s) => s.skills.enabledSkillNames)
 
   const loadSkills = useCallback(async () => {
@@ -283,7 +282,7 @@ const AgentModePanel = forwardRef<AgentModePanelHandle, AgentModePanelProps>(fun
     if (page === 'skills') {
       void loadSkills()
     }
-  }, [page, loadSkills, skillsVersion])
+  }, [page, loadSkills])
 
   useEffect(() => {
     return subscribeSkillsChanged(() => {
@@ -468,7 +467,7 @@ const AgentModePanel = forwardRef<AgentModePanelHandle, AgentModePanelProps>(fun
 
   useEffect(() => {
     subPanelRef.current?.scrollTo({ top: 0 })
-  }, [page])
+  }, [])
 
   // Keep the sub-panel inside the window: flip it to whichever side has room and
   // clamp its vertical span, so it never pushes the document past the viewport.
@@ -756,7 +755,7 @@ const AgentModePanel = forwardRef<AgentModePanelHandle, AgentModePanelProps>(fun
         <>
           <SubPanelHeader title={t('Web Search')} settingsPath="/web-search" />
           <Divider my={4} />
-          {WEB_SEARCH_PROVIDERS.map((provider) => {
+          {WEB_SEARCH_PROVIDER_OPTIONS.map((provider) => {
             const available = isProviderAvailable(provider.value)
             const isSelected = webSearchProvider === provider.value
             return (

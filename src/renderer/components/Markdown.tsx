@@ -893,10 +893,10 @@ const BlockCode = memo(
     const shikiTheme: ShikiTheme = colorScheme !== 'light' ? 'one-dark-pro' : 'one-light'
     const languageName = useMemo(() => language.toUpperCase(), [language])
     const isRenderableCode = useMemo(() => isRenderableCodeLanguage(language), [language])
-    const canDeploy = useMemo(
-      () => isRenderableCode && String(children).trim().length > 0,
-      [children, isRenderableCode]
-    )
+    // VibeDrop publishes code to Chatbox's cloud hosting — disabled in this build
+    // (local providers only). The deploy/share button no longer renders.
+    const canDeploy = false
+    void isRenderableCode
 
     const icon = useMemo(() => CodeIcons[languageName] || IconCode, [languageName])
 

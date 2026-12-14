@@ -67,6 +67,41 @@ describe('settings migrations', () => {
     expect(migrated.extension.documentParser).toEqual({ type: 'chatbox-ai' })
   })
 
+  test('migration 10 falls back from the Chatbox AI search backend to Bing and keeps other providers', () => {
+    const defaults = createDefaultSettings()
+    const migrated = migrateSettings(
+      {
+        ...defaults,
+        extension: {
+          ...defaults.extension,
+          webSearch: {
+            ...defaults.extension.webSearch,
+            provider: 'build-in' as never,
+          },
+        },
+      },
+      9,
+      { isDesktopLike: false }
+    )
+    expect(migrated.extension.webSearch.provider).toBe('bing')
+
+    const untouched = migrateSettings(
+      {
+        ...defaults,
+        extension: {
+          ...defaults.extension,
+          webSearch: {
+            ...defaults.extension.webSearch,
+            provider: 'tavily',
+          },
+        },
+      },
+      9,
+      { isDesktopLike: false }
+    )
+    expect(untouched.extension.webSearch.provider).toBe('tavily')
+  })
+
   test('moves the version 7 default compaction threshold to the current default and keeps chosen values', () => {
     const defaults = createDefaultSettings()
     expect(

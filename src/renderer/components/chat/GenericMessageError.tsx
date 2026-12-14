@@ -1,16 +1,13 @@
-import { selectIsSignedIn } from '@chatbox/react/stores'
-import { ActionIcon, Button, Flex, Loader, Text } from '@mantine/core'
+import { ActionIcon, Flex, Loader, Text } from '@mantine/core'
 import { Link } from '@mui/material'
 import { TestId } from '@shared/automation/testids'
 import { aiProviderNameHash } from '@shared/models'
 import type { Message } from '@shared/types'
 import { ModelProviderEnum } from '@shared/types/provider'
-import { IconArrowRight, IconCheck, IconCopy, IconLanguage, IconReload } from '@tabler/icons-react'
+import { IconCheck, IconCopy, IconLanguage, IconReload } from '@tabler/icons-react'
 import type React from 'react'
 import { useCallback, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { trackJkClickEvent } from '@/analytics/jk'
-import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { ChatboxAIErrorMessage } from '@/components/common/ChatboxAIErrorMessage'
 import { ErrorNotice, ErrorNoticeAction, ErrorNoticeActions, ErrorNoticeDetails } from '@/components/common/ErrorNotice'
 import classes from '@/components/common/ErrorNotice.module.css'
@@ -19,11 +16,8 @@ import { useCopied } from '@/hooks/useCopied'
 import { navigateToSettings } from '@/modals/settings-navigation'
 import { buildChatboxUrl } from '@/packages/remote'
 import { translateTexts } from '@/packages/translation'
-import platform from '@/platform'
-import { useAuthInfoStore } from '@/stores/authInfoStore'
 import * as settingActions from '@/stores/settingActions'
 import { useLanguage, useSettingsStore } from '@/stores/settingsStore'
-import { ChatboxAIQuotaHint } from './ChatboxAIQuotaHint'
 import type { MessageErrorPresentation } from './message-error-presentation'
 
 type GenericPresentation = Exclude<MessageErrorPresentation, { kind: 'quota' } | { kind: 'agent-mode-reward' }>
@@ -254,17 +248,11 @@ export function GenericMessageError(props: {
 }) {
   const { msg, presentation, onRetry } = props
   const { t } = useTranslation()
-  const licenseKey = useSettingsStore((state) => state.licenseKey)
   const providerId =
     presentation.kind === 'api' || presentation.kind === 'network' ? presentation.providerId : undefined
   const customProviderName = useSettingsStore(
     (state) => state.customProviders?.find((provider) => provider.id === providerId)?.name
   )
-  const isLoggedIn = useAuthInfoStore(selectIsSignedIn)
-  const isConfiguredApiError =
-    (presentation.kind === 'api' || presentation.kind === 'network') &&
-    !!providerId &&
-    providerId !== ModelProviderEnum.ChatboxAI
   const language = useLanguage()
   const [retrying, setRetrying] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -297,23 +285,6 @@ export function GenericMessageError(props: {
       <div className={classes.tip}>
         <ErrorTip presentation={presentation} model={msg.model} customProviderName={customProviderName} />
       </div>
-      {isConfiguredApiError && licenseKey && <ChatboxAIQuotaHint licenseKey={licenseKey} />}
-      {isConfiguredApiError && !isLoggedIn && !licenseKey && (
-        <div className="text-sm leading-5 text-[var(--chatbox-tint-secondary)]">
-          <Trans
-            i18nKey="<OpenSettingButton>Sign in to Chatbox AI</OpenSettingButton> to use your account license."
-            components={{
-              OpenSettingButton: (
-                <a
-                  className="cursor-pointer"
-                  style={errorLinkStyle}
-                  onClick={() => navigateToSettings(`/provider/${ModelProviderEnum.ChatboxAI}`)}
-                />
-              ),
-            }}
-          />
-        </div>
-      )}
       {presentation.requestId && (
         <Text size="sm" c="chatbox-tertiary" className="break-all select-text" lh="20px">
           {t('Request ID: {{requestId}}', { requestId: presentation.requestId })}
@@ -358,38 +329,6 @@ export function GenericMessageError(props: {
             />
           }
         />
-      )}
-      {!licenseKey && msg.aiProvider !== ModelProviderEnum.ChatboxAI && (
-        <div className={classes.trial}>
-          <Tooltip
-            label={t(
-              'If you have never had a license before, you can claim it after logging in on the official website.'
-            )}
-            withArrow
-            multiline
-            maw={240}
-            position="bottom-start"
-          >
-            <Button
-              variant="default"
-              size="xs"
-              radius="sm"
-              fw={400}
-              styles={{ label: { whiteSpace: 'normal', textAlign: 'start' }, root: { height: 'auto' } }}
-              leftSection={<span className={classes.trialDot} aria-hidden="true" />}
-              rightSection={<IconArrowRight size={14} />}
-              onClick={() => {
-                trackJkClickEvent(JK_EVENTS.FREE_LICENSE_CLAIM_CLICK, {
-                  pageName: JK_PAGE_NAMES.CHAT_PAGE,
-                  content: 'chat_error',
-                })
-                platform.openLink('https://chatboxai.app/login')
-              }}
-            >
-              {t('Chatbox AI free trial available')}
-            </Button>
-          </Tooltip>
-        </div>
       )}
     </ErrorNotice>
   )

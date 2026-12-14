@@ -47,7 +47,7 @@ import { useImageModelGroups } from '@/hooks/useImageModelGroups'
 import { useProviders } from '@/hooks/useProviders'
 import { enrichModelsFromRegistry, useModelRegistryVersion } from '@/packages/model-registry'
 import { testWebSearchConnection } from '@/packages/web-search'
-import { WEB_SEARCH_PROVIDERS, type WebSearchProviderValue } from '@/packages/web-search/constants'
+import { WEB_SEARCH_PROVIDER_OPTIONS, type WebSearchProviderValue } from '@/packages/web-search/constants'
 import platform from '@/platform'
 import { lastUsedModelStore, useLastUsedModelStore } from '@/stores/lastUsedModelStore'
 import { getPlatformDefaultDocumentParser, settingsStore, useSettingsStore } from '@/stores/settingsStore'
@@ -626,9 +626,10 @@ function SlotSelector(
   }
 
   if (props.slotId === 'search') {
-    const options = WEB_SEARCH_PROVIDERS.map((item) => ({
+    // The Chatbox AI search backend ('build-in') needs an account and is disabled in this build.
+    const options = WEB_SEARCH_PROVIDER_OPTIONS.map((item) => ({
       value: item.value,
-      label: item.value === 'build-in' ? t('Chatbox AI Search') : item.label,
+      label: item.label,
     }))
     return (
       <AdaptiveSelect
@@ -761,7 +762,7 @@ function displayTextForSlot(props: Parameters<typeof SlotCard>[0], autoText: str
   if (props.slotId === 'parser') return t(PARSER_OPTION_LABELS[props.parser] || props.parser)
   if (props.slotId === 'search') {
     if (props.search === 'build-in') return t('Chatbox AI Search')
-    return WEB_SEARCH_PROVIDERS.find((item) => item.value === props.search)?.label || props.search
+    return WEB_SEARCH_PROVIDER_OPTIONS.find((item) => item.value === props.search)?.label || props.search
   }
   if (props.slotId === 'image') {
     if (!props.picture) return autoText
