@@ -1,0 +1,210 @@
+# Custom Build: Kostenanzeige + lokale Provider (kein Chatbox-AI-Cloud-Zwang)
+
+> **Wichtig für zukünftige Sessions:** Lies diese Datei zuerst! Sie erklärt,
+> was dieser Fork vom offiziellen [`chatboxai/chatbox`](https://github.com/chatboxai/chatbox)
+> unterscheidet, wie die App gebaut wird und wie Updates vom Original hier
+> eingearbeitet werden.
+
+Dieser Fork basiert auf `chatboxai/chatbox` v1.25.1 (`main`, Stand Commit
+`4d524f26 "chore: prepare open 1.25.1 release"`) und enthält **fünf eigene
+Commits** auf `main` (Rebase-Stand 2026-12-20):
+
+| Commit-Betreff | Inhalt |
+|---|---|
+| `feat(cost)` | Token-Kosten pro Nachricht + Session-Summe |
+| `refactor(cloud)` | Chatbox-AI-Cloud-UI entfernt, nur lokale/BYOK-Provider |
+| `docs` | diese Datei (`CUSTOM_BUILD.md`) |
+| `build: fix electron-builder …` | electron-builder-Fixes für lokales macOS-Packaging |
+| `build: disable auto-update …` | Auto-Update deaktiviert (Fork wird nie vom Original ersetzt) |
+
+> Hinweis: v1.25.1 bringt upstream ein eigenes **Token-Usage-Dashboard**
+> (Settings → Token Usage, `src/shared/token-usage/*`) mit; das ist eine
+> reine Token-/Kostenstatistik und unabhängig von unserem Kosten-Chip pro
+> Nachricht / Session-Summe im Header.
+
+Zielplattform: **macOS x64** (Intel MacBook Pro 2019).
+
+---
+
+## 1. Was wurde geändert?
+
+### Teil A – Kostenanzeige (Commit 1)
+
+- **Exakte Kosten über OpenRouter:** `usage: { include: true }` wird an
+  OpenRouter geschickt (`src/shared/providers/definitions/models/openrouter.ts`,
+  `getCallSettings()`). Der Stream-Processor liest den exakten `cost` (USD)
+  aus `providerMetadata.openrouter.usage` pro `finish-step`, akkumuliert ihn
+  über Tool-Loop-Steps und persistiert ihn als `usage.costUsd`
+  (`packages/chatbox-core/src/generation/stream-chunk-processor.ts`).
+- **Fallback-Schätzung:** `src/shared/models/message-cost.ts` rechnet Kosten
+  aus models.dev-Registry-Preisen (`costInput`/`costOutput` pro 1M Tokens),
+  wenn der Provider keinen exakten Wert liefert (z.B. Custom-Provider).
+  Lokale Provider (Ollama, LM Studio) sind kostenlos → kein Chip.
+  Gespeichert in `GenerationService.ts` (3 Finalisierungs-Pfade).
+- **Anzeige:**
+  - Kosten-Chip unter Assistant-Nachrichten
+    (`src/renderer/components/chat/Message.tsx`, Tipps-Block,
+    Werte via `message-token-display.ts`; `~`-Präfix = Schätzung)
+  - Session-Summe `totalCostUsd` auf `SessionHeader`
+    (`src/shared/types/session.ts`), inkrementell aktualisiert über
+    `src/renderer/stores/session/cost.ts` → angezeigt im Header neben dem
+    Chatnamen (`src/renderer/components/layout/Header.tsx`)
+- **Einstellung:** `showCost` (Standard an, Chip-Toggle „Cost" in
+  Einstellungen → Chat → „Message info" via
+  `src/renderer/routes/settings/-messageMeta.ts`).
+
+### Teil B – Cloud-Entfernung, „soft" (Commit 2)
+
+Prinzip: **UI raus, Code bleibt.** Die Chatbox-AI-Cloud-Features sind
+unerreichbar, aber die Dateien existieren weiter → Upstream-Merges bleiben
+einfach. Konkret:
+
+- **Provider-Katalog gefiltert** auf OpenRouter, Ollama, LM Studio (+ eigene
+  Custom-Provider):
+  - `src/shared/providers/registry.ts` → `ENABLED_BUILTIN_PROVIDER_IDS`,
+    `isEnabledBuiltinProvider()`
+  - `src/shared/providers/catalog.ts` → `projectProviderCatalog()` filtert
+  - Chatbox-AI-Lizenz-Sonderfälle dort entfernt
+- **UI-Entfernungen:**
+  - Account-/Chatbox-AI-Nav-Eintrag: `src/renderer/components/settings/settingsNav.tsx`
+  - Welcome-Card deaktiviert: `src/renderer/hooks/useHomeWelcomeCardMode.ts` (gibt immer `'none'`)
+  - „Sign in to Chatbox AI"-Upsell + Quota-Hinweis:
+    `src/renderer/components/chat/GenericMessageError.tsx`
+  - Sidebar-Quota-Karte: `src/renderer/components/layout/LowQuotaReminder.tsx` (Stubb, `return null`)
+  - Chatbox-AI-Modellkatalog wird **nicht mehr geladen** (keine Calls an
+    Chatbox-Server): `src/renderer/hooks/useChatboxAIModels.ts` (Stub)
+  - VibeDrop-Cloud-Publish-Button: `src/renderer/components/Markdown.tsx` (`canDeploy = false`)
+  - Chatbox-AI-Parsing-Ads beim Laden:
+    `src/renderer/components/chat/MessageLoading.tsx` (Blöcke entfernt)
+- **Web-Suche:** Nur der Chatbox-AI-Backend-Eintrag `build-in` wurde entfernt
+  (`src/renderer/packages/web-search/constants.ts` →
+  `WEB_SEARCH_PROVIDER_OPTIONS`). **Bleiben:** Bing, DeepSeek, Tavily,
+  SearxNG, BoCha, Querit. Standard = Bing; Migration 10 schreibt gespeicherte
+  `build-in`-Setups auf Bing um
+  (`packages/chatbox-core/src/domain/settings/settings-migrations.ts`,
+  `SETTINGS_PERSIST_VERSION = 10`).
+- **Dokumentparser:** Chatbox-AI-Option aus der Settings-UI entfernt
+  (`src/renderer/components/settings/DocumentParserSettings.tsx`); lokal
+  bleibt Standard auf Desktop.
+- **Unerreichbar, aber unangetastet** (Lizenz-gated, ohne Lizenz nie sichtbar):
+  QuotaExhausted-Karten, AgentModeReward, Image-Creator-Quota
+  (`PendingActionBar`), VoiceInput-Chatbox-AI-Option, Settings-Modals
+  `/settings/chatbox-ai`.
+
+**Bewusst behalten:** models.dev-Registry, MCP, Agent-Mode, RAG,
+Datei-Backups/Exporte, alle lokalen Features.
+
+---
+
+## 2. Build (macOS x64, Intel MBP 2019)
+
+### Besonderheiten der Umgebung
+
+- **Node v26** ist offiziell zu neu (Repo verlangt `>=22.13 <23`).
+  Deshalb **jeder pnpm-Aufruf** mit `--config.engine-strict=false`:
+  ```bash
+  pnpm --config.engine-strict=false <script>
+  ```
+  (`.npmrc` hat `engine-strict=true`; alternativ `tsc`/`vitest` direkt aus
+  `./node_modules` aufrufen — macht die Skripte hier auch so.)
+- Install war: `pnpm install --ignore-scripts --config.engine-strict=false`
+  (unter Node 26; für Produktions-Builds ggf. Node 22 via
+  https://nodejs.org installieren und `pnpm install` erneut laufen lassen).
+- Route-Generierung vor Renderer-Builds: `node scripts/generate-routes.mjs`
+  (der Build macht das nicht automatisch; `pnpm check` schon).
+
+### Nur x64 bauen (statt arm64+x64)
+
+`electron-builder.yml` baut `mac.target.arch: [arm64, x64]`. Für **nur x64**
+die Arch-Liste in `electron-builder.yml` temporär auf `[x64]` setzen oder
+beim Aufruf `--x64` übergeben (Überschreibt das Target-Arch-Array nicht
+immer zuverlässig → im Zweifel yml anpassen).
+
+### Vollständiger Paket-Build
+
+```bash
+cd chatbox
+pnpm --config.engine-strict=false run build          # main + preload + renderer (electron-vite)
+pnpm --config.engine-strict=false exec electron-builder build \
+  --publish never --mac --x64
+```
+
+Ohne Apple-Developer-Zertifikat: `CSC_IDENTITY_AUTO_DISCOVERY=false`
+setzen, damit das Signing nicht fehlschlägt (Notarisierung ist in der
+Config bereits `notarize: false`). Ergebnis liegt unter `release/`
+(DMG + App).
+
+### Schnelle Verifikation ohne Volle-Paket-Build
+
+```bash
+node scripts/generate-routes.mjs
+node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit      # Renderer
+(cd packages/chatbox-core && ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json)
+node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run \
+  packages/chatbox-core/src/generation/stream-chunk-processor.test.ts \
+  packages/chatbox-core/src/domain/settings/settings-migrations.test.ts \
+  packages/chatbox-core/src/application/model/provider-catalog.test.ts \
+  src/shared/models/message-cost.test.ts \
+  src/renderer/routes/settings/-messageMeta.test.ts
+```
+
+Bekannte vorbestehende Flakiness (auch im Upstream-Original): die
+SQLite-Read-Budget/Context-Window-Tests in
+`packages/chatbox-core/src/persistence/` und `.../application/session/`
+schlagen unter paralleler Last gelegentlich fehl, einzeln laufen sie grün.
+
+---
+
+## 3. Upstream-Updates einarbeiten
+
+Das Original liegt als Remote bei (siehe unten) — die eigene Historie ist
+**klein und linear** (5 Commits), daher ist **Rebase** der sauberste Weg:
+
+```bash
+git remote add upstream https://github.com/chatboxai/chatbox.git
+git fetch upstream --tags
+
+git checkout main
+git rebase upstream/main        # unsere 5 Commits oben drauf
+# bei Konflikten: Dateien aus Abschnitt 1 oben prüfen, lösen, git add, git rebase --continue
+```
+
+Warum Rebase statt Merge? Unsere Änderungen bleiben immer **die letzten
+beiden Commits** — der Fork-Diff gegen Upstream ist immer exakt sichtbar
+(`git diff upstream/main...main`), und die Cloud-Entfernung muss bei jedem
+Update nur gegen die **neuen** Upstream-Änderungen angepasst werden.
+
+### Typische Konflikt-/Drift-Quellen bei Updates
+
+1. **`src/shared/providers/registry.ts` / `catalog.ts`** — wenn Upstream
+   Provider hinzufügt/umbenennt: `ENABLED_BUILTIN_PROVIDER_IDS` prüfen.
+2. **`settings-migrations.ts`** — Upstream fügt Migrationen hinzu:
+   `SETTINGS_PERSIST_VERSION` auf die Upstream-Zahl + unsere Migration 10
+   (build-in → bing) mit **höherer** Nummer hinten anfügen.
+3. **`stream-chunk-processor.ts`** — wenn sich das AI-SDK/Finish-Chunk-Format
+   ändert: `extractProviderCostUsd()` und die `costUsd`-Weitergabe prüfen.
+4. **`Message.tsx` / `Header.tsx`** — wenn Upstream den Tipps-Block bzw.
+   Header umbaut: Kosten-Chip / `sessionCostLabel` wieder einsetzen.
+5. **`settingsNav.tsx`** — falls der Account-Nav-Eintrag wieder auftaucht:
+   erneut aus `getSettingsNavGroups()` entfernen.
+6. **Web-Search `constants.ts`** — falls Upstream `build-in`-Optionen an
+   neuen Stellen rendert, dort ebenfalls `WEB_SEARCH_PROVIDER_OPTIONS`
+   verwenden.
+
+### Nach jedem Rebase
+
+```bash
+pnpm --config.engine-strict=false install
+# Verifikation wie in Abschnitt 2 (Schnelle Verifikation)
+# dann: git push --force-with-lease  (falls der Fork schon gepusht war)
+```
+
+---
+
+## 4. Offene To-dos
+
+- [ ] GitHub-Fork erstellen (macht der Nutzer selbst), Remote `origin`
+      setzen und `main` pushen
+- [ ] x64-DMG bauen und auf dem Intel MBP testen (Kosten-Chip bei einem
+      echten OpenRouter-Request prüfen)
+- [ ] Optional: Node 22 für saubere Build-Umgebung installieren
