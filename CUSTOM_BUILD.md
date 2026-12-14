@@ -101,38 +101,62 @@ Datei-Backups/Exporte, alle lokalen Features.
 ### Besonderheiten der Umgebung
 
 - **Node v26** ist offiziell zu neu (Repo verlangt `>=22.13 <23`).
-  Deshalb **jeder pnpm-Aufruf** mit `--config.engine-strict=false`:
+  Deshalb **jeder pnpm-Aufruf** mit `--config.engine-strict=false` **und**
+  `npm_config_engine_strict=false` (das Env-Var erben erst die
+  verschachtelten pnpm-Calls — `pnpm run build` als Aggregator schlägt
+  trotz Flag fehl, die drei Sub-Scripts einzeln laufen durch):
   ```bash
-  pnpm --config.engine-strict=false <script>
+  npm_config_engine_strict=false pnpm --config.engine-strict=false <script>
   ```
-  (`.npmrc` hat `engine-strict=true`; alternativ `tsc`/`vitest` direkt aus
-  `./node_modules` aufrufen — macht die Skripte hier auch so.)
 - Install war: `pnpm install --ignore-scripts --config.engine-strict=false`
   (unter Node 26; für Produktions-Builds ggf. Node 22 via
   https://nodejs.org installieren und `pnpm install` erneut laufen lassen).
 - Route-Generierung vor Renderer-Builds: `node scripts/generate-routes.mjs`
   (der Build macht das nicht automatisch; `pnpm check` schon).
 
-### Nur x64 bauen (statt arm64+x64)
-
-`electron-builder.yml` baut `mac.target.arch: [arm64, x64]`. Für **nur x64**
-die Arch-Liste in `electron-builder.yml` temporär auf `[x64]` setzen oder
-beim Aufruf `--x64` übergeben (Überschreibt das Target-Arch-Array nicht
-immer zuverlässig → im Zweifel yml anpassen).
-
-### Vollständiger Paket-Build
+### Getestete Build-Rezeptur (macOS, Intel x64)
 
 ```bash
 cd chatbox
-pnpm --config.engine-strict=false run build          # main + preload + renderer (electron-vite)
-pnpm --config.engine-strict=false exec electron-builder build \
-  --publish never --mac --x64
+node scripts/generate-routes.mjs
+
+export npm_config_engine_strict=false
+eval pnpm --config.engine-strict=false run build:main      # ~30 s
+eval pnpm --config.engine-strict=false run build:preload
+eval pnpm --config.engine-strict=false run build:renderer  # ~50 s
+
+CSC_IDENTITY_AUTO_DISCOVERY=false UPDATE_CHANNEL=alpha \
+  pnpm --config.engine-strict=false exec electron-builder build \
+    --publish never --mac
 ```
 
-Ohne Apple-Developer-Zertifikat: `CSC_IDENTITY_AUTO_DISCOVERY=false`
-setzen, damit das Signing nicht fehlschlägt (Notarisierung ist in der
-Config bereits `notarize: false`). Ergebnis liegt unter `release/`
-(DMG + App).
+Hinweise:
+- Das `mac.target.arch`-Array in `electron-builder.yml` baut **beide**
+  Architekturen; `--x64` zusätzlich ändert daran nichts. Für **nur x64** die
+  Arch-Liste in der yml auf `[x64]` setzen.
+- Ohne Apple-Developer-Zertifikat läuft das Signing ad-hoc
+  (`CSC_IDENTITY_AUTO_DISCOVERY=false`), Notarisierung ist `false` —
+  die DMG startet lokal problemlos (Gatekeeper fragt beim ersten Start).
+- `CSC_IDENTITY_AUTO_DISCOVERY=false UPDATE_CHANNEL=alpha` sind nötig:
+  ohne `UPDATE_CHANNEL` bricht electron-builder beim Asar-Expand ab.
+- Fixes gegenüber Upstream, die der Build braucht (sind committed):
+  - `.npmrc`: `registry=https://registry.npmjs.org/` (verlangt von
+    `.erb/scripts/ensure-app-deps.cjs`)
+  - `.erb/scripts/ensure-app-deps.cjs`: `pnpm list ... --ignore-workspace`
+    (sonst resolves release/app gegen den Workspace-Root-Lockfile → leerer
+    Baum → Verifikation schlägt fehl)
+  - `release/app/package.json`: `pnpm.overrides` + `release/app/pnpm-lock.yaml`
+    (pinnt die Transitive auf die Versionen aus `package-lock.json`, damit
+    die Skew-Prüfung grün ist)
+
+### Ergebnisse
+
+| Datei | Architektur |
+|---|---|
+| `release/build/Chatbox-1.25.0.dmg` | **x64 (Intel)** ← für den MBP 2019 |
+| `release/build/Chatbox-1.25.0-mac.zip` | x64 (zip) |
+| `release/build/Chatbox-1.25.0-arm64.dmg` | Apple Silicon |
+| `release/build/mac/Chatbox.app` | x64 App (unpacked) |
 
 ### Schnelle Verifikation ohne Volle-Paket-Build
 

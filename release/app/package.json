@@ -21,6 +21,35 @@
   "overrides": {
     "ws": "8.19.0",
     "libsql": "0.5.22",
-    "shell-quote": "1.10.0"
+    "shell-quote": "1.10.0",
+    "node-forge": "1.4.0",
+    "js-base64": "3.7.8",
+    "@libsql/darwin-arm64": "0.5.22",
+    "@libsql/darwin-x64": "0.5.22",
+    "@libsql/linux-arm-gnueabihf": "0.5.22",
+    "@libsql/linux-arm-musleabihf": "0.5.22",
+    "@libsql/linux-arm64-gnu": "0.5.22",
+    "@libsql/linux-arm64-musl": "0.5.22",
+    "@libsql/linux-x64-gnu": "0.5.22",
+    "@libsql/linux-x64-musl": "0.5.22",
+    "@libsql/win32-x64-msvc": "0.5.22"
+  },
+  "pnpm": {
+    "overrides": {
+      "ws": "8.19.0",
+      "libsql": "0.5.22",
+      "shell-quote": "1.10.0",
+      "node-forge": "1.4.0",
+      "js-base64": "3.7.8",
+      "@libsql/darwin-arm64": "0.5.22",
+      "@libsql/darwin-x64": "0.5.22",
+      "@libsql/linux-arm-gnueabihf": "0.5.22",
+      "@libsql/linux-arm-musleabihf": "0.5.22",
+      "@libsql/linux-arm64-gnu": "0.5.22",
+      "@libsql/linux-arm64-musl": "0.5.22",
+      "@libsql/linux-x64-gnu": "0.5.22",
+      "@libsql/linux-x64-musl": "0.5.22",
+      "@libsql/win32-x64-msvc": "0.5.22"
+    }
   }
 }

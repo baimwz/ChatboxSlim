@@ -97,7 +97,9 @@ function getProjectRegistry(projectDir, options = {}) {
  */
 function readPnpmProductionDependencyTree(appDir) {
   return execSync(
-    'pnpm list --prod --json --depth Infinity --silent --loglevel=error --lockfile-only',
+    // --ignore-workspace so release/app resolves its own pnpm-lock.yaml instead of
+    // walking up to the workspace root (whose lockfile does not cover release/app).
+    'pnpm list --ignore-workspace --prod --json --depth Infinity --silent --loglevel=error --lockfile-only',
     {
       cwd: appDir,
       stdio: ['ignore', 'pipe', 'ignore'],
