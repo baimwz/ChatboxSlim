@@ -21,6 +21,7 @@ export function createDefaultSettings(): Settings {
     showWordCount: false,
     showTokenCount: false,
     showTokenUsed: true,
+    showCost: true,
     showModelName: true,
     showMessageTimestamp: false,
     showFirstTokenLatency: false,
@@ -79,7 +80,8 @@ export function createDefaultSettings(): Settings {
     },
     extension: {
       webSearch: {
-        provider: 'build-in',
+        // 'build-in' (Chatbox AI backend) needs an account and is disabled in this build.
+        provider: 'bing',
         tavilyApiKey: '',
         bochaApiKey: '',
         queritApiKey: '',
