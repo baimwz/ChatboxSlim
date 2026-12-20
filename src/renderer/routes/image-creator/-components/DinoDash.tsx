@@ -38,7 +38,7 @@ const restartLock = 500
 const bestScoreKey = 'image-creator-dino-best'
 
 // The obstacles spell the app's name, each time followed by one of these words, the same in every language.
-const brandName = 'Chatbox Cost'
+const brandName = 'Chatbox Slim'
 const brandWords = ['AI', 'Imagine', 'Create', 'Ideas', 'Dream']
 
 // 11×11 sprite drawn at 2px per cell: the body, then one of three leg poses (standing, run A, run B).

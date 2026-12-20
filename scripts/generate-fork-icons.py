@@ -48,13 +48,8 @@ def make_main_icon(size=1024):
     # chat bubble
     d.rounded_rectangle([200 * k, 300 * k, 824 * k, 716 * k], radius=120 * k, fill=(255, 255, 255, 255))
     d.polygon([(408 * k, 700 * k), (408 * k, 840 * k), (548 * k, 700 * k)], fill=(255, 255, 255, 255))
-    # coin
-    d.ellipse([400 * k, 386 * k, 624 * k, 610 * k], fill=(15, 118, 110, 255))
-    # dollar sign
-    f = font(round(220 * k))
-    bbox = d.textbbox((0, 0), "$", font=f)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    d.text(((512 * k) - tw / 2 - bbox[0], (498 * k) - th / 2 - bbox[1]), "$", font=f, fill=(255, 255, 255, 255))
+    # slim minus bar (no cost motif)
+    d.rounded_rectangle([392 * k, 470 * k, 632 * k, 526 * k], radius=28 * k, fill=(15, 118, 110, 255))
     return icon.resize((size, size), Image.Resampling.LANCZOS)
 
 
@@ -66,12 +61,8 @@ def make_template_icon(size=512):
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([100 * k, 128 * k, 412 * k, 336 * k], radius=60 * k, fill=(0, 0, 0, 255))
     d.polygon([(204 * k, 330 * k), (204 * k, 392 * k), (274 * k, 330 * k)], fill=(0, 0, 0, 255))
-    # cut coin out (transparent) and draw a black dollar sign
-    d.ellipse([200 * k, 174 * k, 312 * k, 286 * k], fill=(0, 0, 0, 0))
-    f = font(round(110 * k))
-    bbox = d.textbbox((0, 0), "$", font=f)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    d.text((256 * k - tw / 2 - bbox[0], 230 * k - th / 2 - bbox[1]), "$", font=f, fill=(0, 0, 0, 255))
+    # cut slim minus bar out (transparent)
+    d.rounded_rectangle([196 * k, 218 * k, 316 * k, 246 * k], radius=14 * k, fill=(0, 0, 0, 0))
     img = img.resize((size, size), Image.Resampling.LANCZOS)
     r, g, b, a = img.split()
     gray = Image.new("L", img.size, 0)
@@ -173,7 +164,7 @@ for rel, bg, fg in [
     icon = main1024.resize((96, 96), Image.Resampling.LANCZOS)
     canvas.alpha_composite(icon, (24, 34))
     d = ImageDraw.Draw(canvas)
-    d.text((132, 54), "Chatbox Cost", font=font(36), fill=fg)
+    d.text((132, 54), "Chatbox Slim", font=font(36), fill=fg)
     save_png(rel, canvas)
 
 print("Generated fork icon set from assets/icon.svg")

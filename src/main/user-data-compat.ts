@@ -9,7 +9,7 @@ import { app } from 'electron'
  * Electron derives the default userData path from `app.getName()` (package.json
  * `productName`). Upstream docs name `xyz.chatboxapp.app` (the old bundle/app
  * id) while the open-source package.json carried `xyz.chatboxapp.ce`. To avoid
- * splitting existing profiles after the rename to `Chatbox Cost`, we resolve the
+ * splitting existing profiles after the rename to `Chatbox Slim`, we resolve the
  * legacy directory explicitly before any module touches `app.getPath('userData')`.
  */
 export const LEGACY_USER_DATA_DIRS = ['xyz.chatboxapp.app', 'xyz.chatboxapp.ce'] as const

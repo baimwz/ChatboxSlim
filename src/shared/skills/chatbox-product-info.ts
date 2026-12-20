@@ -2,7 +2,7 @@ import { FORK_REPO_URL } from '../branding'
 
 export const CHATBOX_PRODUCT_SOURCES = `## Source of truth
 
-- This is the unofficial Chatbox Cost fork: ${FORK_REPO_URL}
+- This is the unofficial Chatbox Slim fork: ${FORK_REPO_URL}
 - For setup, features and troubleshooting, start from ${FORK_REPO_URL}#readme.
 - For bug reports and feature requests, use ${FORK_REPO_URL}/issues.
 - This fork does not operate the upstream Chatbox AI cloud service; do not invent account, quota or billing details.`

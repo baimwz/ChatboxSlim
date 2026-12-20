@@ -1,7 +1,7 @@
-productName: Chatbox Cost
-appId: dev.chatboxcost.app
-# Fork artifact names: ChatboxCost-<version>-<arch>.<ext> (e.g. ChatboxCost-1.25.1-x64.dmg).
-artifactName: ChatboxCost-${version}-${arch}.${ext}
+productName: Chatbox Slim
+appId: dev.chatboxslim.app
+# Fork artifact names: ChatboxSlim-<version>-<arch>.<ext> (e.g. ChatboxSlim-1.25.1-x64.dmg).
+artifactName: ChatboxSlim-${version}-${arch}.${ext}
 # Match packages/chatbox-i18n/src/languages.ts using Windows/Linux locale filenames.
 electronLanguages:
   - en-US
@@ -70,8 +70,8 @@ mac:
   entitlementsInherit: assets/entitlements.mac.plist
   gatekeeperAssess: false
   extendInfo:
-    NSMicrophoneUsageDescription: Chatbox Cost uses the microphone for voice input.
-    NSSpeechRecognitionUsageDescription: Chatbox Cost converts your voice input to text on this Mac.
+    NSMicrophoneUsageDescription: Chatbox Slim uses the microphone for voice input.
+    NSSpeechRecognitionUsageDescription: Chatbox Slim converts your voice input to text on this Mac.
 
 dmg:
   contents:
@@ -89,7 +89,7 @@ win:
         - x64
         - arm64
   verifyUpdateCodeSignature: false
-  artifactName: ChatboxCost-${version}-${arch}-Setup.${ext}
+  artifactName: ChatboxSlim-${version}-${arch}-Setup.${ext}
   signtoolOptions:
     sign: ./custom_win_sign.js
     signingHashAlgorithms:
@@ -111,7 +111,7 @@ linux:
         - x64
         - arm64
   category: Development
-  artifactName: ChatboxCost-${version}-${arch}.${ext}
+  artifactName: ChatboxSlim-${version}-${arch}.${ext}
 
 directories:
   app: release/app

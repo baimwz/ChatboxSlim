@@ -4,8 +4,8 @@ import { APP_ID, FORK_REPO_SLUG, FORK_REPO_URL, PRODUCT_NAME } from './branding'
 
 describe('fork branding', () => {
   it('uses its own product name, app id and repository', () => {
-    expect(PRODUCT_NAME).toBe('Chatbox Cost')
-    expect(APP_ID).toBe('dev.chatboxcost.app')
+    expect(PRODUCT_NAME).toBe('Chatbox Slim')
+    expect(APP_ID).toBe('dev.chatboxslim.app')
     expect(FORK_REPO_SLUG).not.toBe('chatboxai/chatbox')
     expect(FORK_REPO_URL).toBe(`https://github.com/${FORK_REPO_SLUG}`)
   })
@@ -14,13 +14,13 @@ describe('fork branding', () => {
     const yml = fs.readFileSync('electron-builder.yml', 'utf8')
     expect(yml).toContain(`productName: ${PRODUCT_NAME}`)
     expect(yml).toContain(`appId: ${APP_ID}`)
-    expect(yml).toContain('artifactName: ChatboxCost-${version}-${arch}.${ext}')
+    expect(yml).toContain('artifactName: ChatboxSlim-${version}-${arch}.${ext}')
     expect(yml).not.toMatch(/^publish:/m)
     expect(yml).not.toContain('xyz.chatboxapp.app')
 
     for (const file of ['package.json', 'release/app/package.json']) {
       const pkg = JSON.parse(fs.readFileSync(file, 'utf8'))
-      expect(pkg.name).toBe('chatbox-cost')
+      expect(pkg.name).toBe('chatbox-slim')
       expect(pkg.productName).toBe(PRODUCT_NAME)
     }
   })
