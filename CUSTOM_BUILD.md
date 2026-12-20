@@ -147,7 +147,7 @@ Prinzip: **Adapter/Interfaces bleiben, Netzwerk und IDs verschwinden.**
   Entschlackung der Chatbox-Cloud-Funktionen in den Vordergrund (Kosten-Chip
   bleibt als kleines Zusatzfeature erhalten). Menü-/About-/Feedback-/Changelog-Links verweisen auf das
   Fork-Repo (`FORK_REPO_URL` in `src/shared/branding.ts`, aktuell
-  `https://github.com/progger/ChatboxSlim` – bei anderem GitHub-Namen dort
+  `https://github.com/baimwz/ChatboxSlim` – bei anderem GitHub-Namen dort
   anpassen). Chat-Exporte tragen `Chatbox Slim` + Fork-URL; Provider-Header
   (`HTTP-Referer`/`X-Title`) nutzen ebenfalls die Fork-Daten.
 - **Nicht geändert:** interne Identifier (`chatbox-databases`, `chatbox-blobs`,
@@ -418,7 +418,7 @@ git tag v1.25.1-fork.1
 git push origin v1.25.1-fork.1
 ```
 
-Falls der GitHub-Owner/Repo-Name von `progger/ChatboxSlim` abweicht:
+Falls der GitHub-Owner/Repo-Name von `baimwz/ChatboxSlim` abweicht:
 `FORK_REPO_SLUG` in `src/shared/branding.ts` anpassen (wird für Menü, About,
 Fehler-/Export-Links und Provider-Header verwendet). Upstream bleibt als
 `upstream` für spätere Rebase-Updates erhalten.

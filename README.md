@@ -41,14 +41,14 @@ Builds are published on the fork's GitHub Releases page:
 - **macOS x64 (Intel) / arm64 (Apple Silicon):** `ChatboxSlim-<version>-<arch>.dmg` and `.zip`
 - Builds are currently unsigned / ad-hoc signed. On macOS Gatekeeper warns on first launch: right-click → Open, or run `xattr -dr com.apple.quarantine "/Applications/Chatbox Slim.app"`.
 
-> Replace `progger/ChatboxSlim` with the final fork repository if it lives under a different GitHub owner.
+> Replace `baimwz/ChatboxSlim` with the final fork repository if it lives under a different GitHub owner.
 
 ## Build from source
 
 Requirements: Node.js 22.13+ (22.x recommended), pnpm 10+, Git. See [CUSTOM_BUILD.md](./CUSTOM_BUILD.md) for the full macOS x64 build recipe and environment notes.
 
 ```bash
-git clone https://github.com/progger/ChatboxSlim.git
+git clone https://github.com/baimwz/ChatboxSlim.git
 cd ChatboxSlim
 
 pnpm install
@@ -78,7 +78,7 @@ See [CUSTOM_BUILD.md](./CUSTOM_BUILD.md) for typical conflict sources and verifi
 
 ## Issues / feedback
 
-Please use this fork's issue tracker for fork-specific bugs and feature requests: [Issues](https://github.com/progger/ChatboxSlim/issues). Upstream Chatbox issues belong to the upstream project.
+Please use this fork's issue tracker for fork-specific bugs and feature requests: [Issues](https://github.com/baimwz/ChatboxSlim/issues). Upstream Chatbox issues belong to the upstream project.
 
 ## License and attribution
 

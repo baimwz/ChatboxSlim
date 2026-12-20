@@ -63,7 +63,7 @@ describe('OpenRouter image model discovery', () => {
       method: 'GET',
       headers: {
         Authorization: 'Bearer test-key',
-        'HTTP-Referer': 'https://github.com/progger/ChatboxSlim',
+        'HTTP-Referer': 'https://github.com/baimwz/ChatboxSlim',
         'X-Title': 'Chatbox Slim',
       },
       useProxy: false,

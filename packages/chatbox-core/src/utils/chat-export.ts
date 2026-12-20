@@ -1,7 +1,7 @@
 import type { Message, MessageToolCallPart } from '../types/session'
 import { getMessageText } from './message'
 import type { ExportableThread } from './row-chat-export'
-const FORK_URL = 'https://github.com/progger/ChatboxSlim'
+const FORK_URL = 'https://github.com/baimwz/ChatboxSlim'
 const FORK_PRODUCT_NAME = 'Chatbox Slim'
 
 export {

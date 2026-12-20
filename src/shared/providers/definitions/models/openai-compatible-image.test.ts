@@ -235,7 +235,7 @@ describe('OpenAI-compatible image models', () => {
     expect(openRouterMocks.createOpenRouter).toHaveBeenCalledWith({
       apiKey: 'or-key',
       headers: {
-        'HTTP-Referer': 'https://github.com/progger/ChatboxSlim',
+        'HTTP-Referer': 'https://github.com/baimwz/ChatboxSlim',
         'X-Title': 'Chatbox Slim',
       },
       fetch: expect.any(Function),

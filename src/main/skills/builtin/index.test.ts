@@ -16,8 +16,8 @@ describe('builtinSkills', () => {
 
     expect(skill).toBeDefined()
     expect(skill?.metadata.description).toContain('pricing')
-    expect(skill?.body).toContain('https://github.com/progger/ChatboxSlim#readme')
-    expect(skill?.body).toContain('https://github.com/progger/ChatboxSlim/issues')
+    expect(skill?.body).toContain('https://github.com/baimwz/ChatboxSlim#readme')
+    expect(skill?.body).toContain('https://github.com/baimwz/ChatboxSlim/issues')
     expect(skill?.body).toContain('["settings", "get", "<key>"]')
     expect(skill?.body).not.toContain('["settings", "set"')
     expect(skill?.body).toContain('guide the user to change it manually')
