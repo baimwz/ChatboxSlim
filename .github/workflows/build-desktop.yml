@@ -1,4 +1,4 @@
-name: Build macOS releases
+name: Build desktop releases
 
 on:
   push:
@@ -13,17 +13,36 @@ env:
   NODE_OPTIONS: --max-old-space-size=8192
 
 jobs:
-  build-macos:
-    name: macOS (${{ matrix.arch }})
+  build:
+    name: ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15-intel
+          - name: macOS (x64)
+            runner: macos-15-intel
+            platform: mac
             arch: x64
-          - runner: macos-15
+            targets: dmg zip
+          - name: macOS (arm64)
+            runner: macos-15
+            platform: mac
             arch: arm64
+            targets: dmg zip
+          - name: Windows (x64)
+            runner: windows-latest
+            platform: win
+            arch: x64
+            targets: nsis
+          - name: Linux (x64)
+            runner: ubuntu-latest
+            platform: linux
+            arch: x64
+            targets: AppImage deb
     runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -63,9 +82,10 @@ jobs:
         run: pnpm run build
 
       - name: Build macOS speech helper
+        if: matrix.platform == 'mac'
         run: pnpm run build:speech-helper
 
-      - name: Package macOS app (unsigned / ad-hoc)
+      - name: Package desktop app
         env:
           # No Apple Developer certificate in this fork: x64 is unsigned,
           # arm64 gets the ad-hoc signature required by Apple Silicon.
@@ -75,7 +95,7 @@ jobs:
         run: |
           pnpm exec electron-builder build \
             --publish never \
-            --mac dmg zip \
+            --${{ matrix.platform }} ${{ matrix.targets }} \
             --${{ matrix.arch }}
 
       - name: List release artifacts
@@ -83,16 +103,19 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: macos-${{ matrix.arch }}
+          name: ${{ matrix.platform }}-${{ matrix.arch }}
           path: |
             release/build/*.dmg
             release/build/*.zip
+            release/build/*.exe
+            release/build/*.AppImage
+            release/build/*.deb
           if-no-files-found: error
 
   release:
     name: Publish GitHub release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: build-macos
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

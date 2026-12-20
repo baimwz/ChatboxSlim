@@ -39,6 +39,8 @@ cp -a "$HOME/Library/Application Support/xyz.chatboxapp.app" \
 Builds are published on the fork's GitHub Releases page:
 
 - **macOS x64 (Intel) / arm64 (Apple Silicon):** `ChatboxSlim-<version>-<arch>.dmg` and `.zip`
+- **Windows x64:** `ChatboxSlim-<version>-x64-Setup.exe`
+- **Linux x64:** `ChatboxSlim-<version>-x64.AppImage` and `ChatboxSlim-<version>-x64.deb`
 - Builds are currently unsigned / ad-hoc signed. On macOS Gatekeeper warns on first launch: right-click → Open, or run `xattr -dr com.apple.quarantine "/Applications/Chatbox Slim.app"`.
 
 > Replace `baimwz/ChatboxSlim` with the final fork repository if it lives under a different GitHub owner.

@@ -61,9 +61,6 @@ mac:
   category: public.app-category.developer-tools
   target:
     target: default
-    arch:
-      - arm64
-      - x64
   type: distribution
   hardenedRuntime: true
   entitlements: assets/entitlements.mac.plist
@@ -84,16 +81,9 @@ dmg:
 
 win:
   target:
-    - target: nsis
-      arch:
-        - x64
-        - arm64
+    - nsis
   verifyUpdateCodeSignature: false
   artifactName: ChatboxSlim-${version}-${arch}-Setup.${ext}
-  signtoolOptions:
-    sign: ./custom_win_sign.js
-    signingHashAlgorithms:
-      - sha256
 
 nsis:
   oneClick: false
@@ -102,14 +92,8 @@ nsis:
 
 linux:
   target:
-    - target: AppImage
-      arch:
-        - x64
-        - arm64
-    - target: deb
-      arch:
-        - x64
-        - arm64
+    - AppImage
+    - deb
   category: Development
   artifactName: ChatboxSlim-${version}-${arch}.${ext}
 

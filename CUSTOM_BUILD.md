@@ -394,16 +394,15 @@ Build auftauchen.
 
 ### GitHub Actions
 
-`.github/workflows/build-macos.yml` baut bei jedem Tag `v*` (und manuell
-per „Run workflow“) macOS x64 (`macos-15-intel`) und arm64 (`macos-15`),
+`.github/workflows/build-desktop.yml` baut bei jedem Tag `v*` (und manuell
+per „Run workflow“) macOS x64 (`macos-15-intel`), macOS arm64 (`macos-15`), Windows x64 (`windows-latest`) und Linux x64 (`ubuntu-latest`),
 führt Typecheck + Fork-Tests aus und hängt DMG/ZIP an das GitHub-Release.
 Die Builds sind **nicht notarisiert** (kein Apple-Developer-Zertifikat):
 macOS Gatekeeper warnt beim ersten Start (Rechtsklick → Öffnen bzw.
 `xattr -dr com.apple.quarantine "/Applications/Chatbox Slim.app"`).
 Die Workflow-Uploads nutzen `release/build/*.dmg` / `*.zip` und passen damit
 weiterhin zu den neuen Artefaktnamen `ChatboxSlim-<version>-<arch>.<ext>`.
-Windows/Linux sind bewusst nicht in der Pipeline (Windows-Signierskript
-`custom_win_sign.js` fehlt im öffentlichen Repo).
+Windows und Linux werden jetzt mitgebaut (jeweils x64, unsigniert); Windows nutzt den NSIS-Installer, Linux AppImage + deb.
 
 ### Remote-Setup für den eigenen Fork
 
