@@ -1,5 +1,4 @@
-import { normalizePlausibleUrl, type Plausible } from '@/analytics/plausible'
-import { settingsStore } from '@/stores/settingsStore'
+import type { Plausible } from '@/analytics/plausible'
 
 declare global {
   interface Window {
@@ -7,16 +6,10 @@ declare global {
   }
 }
 
-export function trackEvent(event: string, props: Record<string, unknown> = {}) {
-  if (typeof window === 'undefined' || !window.plausible) {
-    return
-  }
-  // The Plausible script tag loads unconditionally in index.html, so the opt-out
-  // must be enforced here, same as trackJkEvent/trackingEvent.
-  if (!settingsStore.getState().allowReportingAndTracking) {
-    return
-  }
-  // plausible_init also applies this globally. Keeping it here guarantees that
-  // events fired during startup cannot expose a dynamic route before init finishes.
-  window.plausible(event, { props, u: normalizePlausibleUrl(window.location.href) })
+/**
+ * Custom build: event tracking is disabled. No event leaves the app, even if
+ * a tracking script or preference is present.
+ */
+export function trackEvent(_event: string, _props: Record<string, unknown> = {}): void {
+  // no-op: analytics are disabled in this fork
 }

@@ -57,13 +57,19 @@ describe('main-process settings boundary', () => {
     }
   )
 
-  it.each([false, true])('preserves valid settings and explicit telemetry consent (%s)', async (enabled) => {
+  it.each([false, true])('preserves valid settings without initializing telemetry (%s)', async (enabled) => {
     const settings = { ...defaults.settings(), allowReportingAndTracking: enabled, fontSize: 18 }
     mocks.persistedSettings = settings
     const { getSettings } = await import('./store-node')
     expect(getSettings()).toBe(settings)
-    await import('./adapters/sentry')
-    expect(mocks.sentryInit).toHaveBeenCalledTimes(enabled ? 1 : 0)
+    const { sentry, flushSentry } = await import('./adapters/sentry')
+    sentry.captureException(new Error('should stay local'))
+    sentry.withScope((scope) => {
+      scope.setTag('test', 'value')
+      scope.setExtra('test', { value: 1 })
+    })
+    await expect(flushSentry(100)).resolves.toBe(true)
+    expect(mocks.sentryInit).not.toHaveBeenCalled()
     expect(mocks.set).not.toHaveBeenCalled()
   })
 
@@ -75,14 +81,12 @@ describe('main-process settings boundary', () => {
     expect(mocks.set).not.toHaveBeenCalled()
   })
 
-  it('suppresses reporting if settings become null after Sentry initialization', async () => {
+  it('keeps the Sentry adapter as a no-op even if settings become null later', async () => {
     mocks.persistedSettings = { ...defaults.settings(), allowReportingAndTracking: true }
-    await import('./adapters/sentry')
-    const options = mocks.sentryInit.mock.calls[0][0] as {
-      beforeSend: (event: object, hint: object) => unknown
-    }
+    const { sentry } = await import('./adapters/sentry')
     mocks.persistedSettings = null
-    expect(options.beforeSend({}, {})).toBeNull()
+    expect(() => sentry.captureException(new Error('local only'))).not.toThrow()
+    expect(mocks.sentryInit).not.toHaveBeenCalled()
     expect(mocks.set).not.toHaveBeenCalled()
   })
 })

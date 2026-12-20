@@ -1,6 +1,5 @@
 import type { FileEditRequest, FileEditResult } from '@shared/file-edits'
 import type { SessionRowStorePort } from '@chatbox/core/ports'
-import type { AnalyticsEventParams } from '@shared/analytics'
 import type { ElectronIPC } from '@shared/electron-types'
 import type {
   SandboxExecLanguage,
@@ -228,19 +227,10 @@ export default class DesktopPlatform implements Platform {
   }
 
   public initTracking(): void {
-    // Desktop events are sent through the main-process Measurement Protocol bridge.
+    // Custom build: analytics are disabled; nothing is sent to the main process.
   }
-  public async trackingEvent(name: string, params: AnalyticsEventParams): Promise<void> {
-    const chatboxPlatform = await this.getPlatform()
-    const dataJson = JSON.stringify({
-      name,
-      params: {
-        ...params,
-        chatbox_platform_type: 'desktop',
-        chatbox_platform: chatboxPlatform,
-      },
-    })
-    await this.ipc.invoke('analysticTrackingEvent', dataJson)
+  public async trackingEvent(_name: string, _params: Record<string, unknown>): Promise<void> {
+    // Custom build: analytics are disabled.
   }
 
   public async shouldShowAboutDialogWhenStartUp(): Promise<boolean> {

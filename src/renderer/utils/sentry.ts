@@ -1,29 +1,17 @@
-import * as Sentry from '@sentry/react'
-import { normalizeErrorForSentry, type SentryErrorPriority, setErrorScopeTags } from '@shared/utils/sentry_policy'
-
 export interface ReportErrorContext {
   domain: string
   extras?: Record<string, unknown>
   handled?: boolean
   operation: string
-  priority?: SentryErrorPriority
+  priority?: 'critical' | 'high' | 'normal'
   tags?: Record<string, string | number | boolean>
 }
 
 /**
- * Report an unexpected renderer failure with stable, searchable dimensions.
- * Expected user/API/network failures should stay in local logs and user-facing UI.
+ * Custom build: telemetry is disabled.
+ *
+ * Errors stay in local logs and the UI; nothing is sent to Sentry.
  */
-export function reportError(error: unknown, context: ReportErrorContext): void {
-  Sentry.withScope((scope) => {
-    setErrorScopeTags(scope, context)
-    for (const [key, value] of Object.entries(context.tags ?? {})) {
-      scope.setTag(key, value)
-    }
-    for (const [key, value] of Object.entries(context.extras ?? {})) {
-      scope.setExtra(key, value)
-    }
-
-    Sentry.captureException(normalizeErrorForSentry(error))
-  })
+export function reportError(_error: unknown, _context: ReportErrorContext): void {
+  // no-op: error reporting is disabled in this fork
 }

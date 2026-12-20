@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/react'
 import { getLogger } from '../lib/utils'
 
 const log = getLogger('ErrorTesting')
@@ -32,11 +31,9 @@ export const errorTestingUtils = {
     }
   },
 
-  // Test Sentry directly
+  // Telemetry is disabled in this fork; kept as a no-op for dev tooling.
   testSentryCapture: () => {
-    Sentry.captureMessage('Test Sentry message capture - this is intentional for testing', 'info')
-    Sentry.captureException(new Error('Test Sentry exception capture - this is intentional for testing'))
-    log.info('Sentry test messages sent')
+    log.info('Telemetry is disabled in this build; nothing was sent')
   },
 
   // Test console error interception

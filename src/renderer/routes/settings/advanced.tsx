@@ -122,9 +122,6 @@ function ProxyRow() {
 
 export function RouteComponent() {
   const { t } = useTranslation()
-  const allowReportingAndTracking = useSettingsStore((s) => s.allowReportingAndTracking)
-  const setSettings = useSettingsStore((s) => s.setSettings)
-
   return (
     <SettingsPage title={t('Advanced')} description={t('Network, diagnostics and privacy.')}>
       <SettingsSection title={t('Network')}>
@@ -132,15 +129,6 @@ export function RouteComponent() {
       </SettingsSection>
       <SettingsSection title={t('Diagnostics & privacy')}>
         <DiagnosticLogsRow />
-        <SettingSwitchRow
-          settingId="error-reporting"
-          label={t('Error Reporting')}
-          description={t(
-            'Chatbox respects your privacy and only uploads anonymous error data and events when necessary. You can change your preferences at any time in the settings.'
-          )}
-          checked={allowReportingAndTracking}
-          onChange={(checked) => setSettings({ allowReportingAndTracking: checked })}
-        />
       </SettingsSection>
     </SettingsPage>
   )
