@@ -3,6 +3,7 @@ import { ApiError } from '../../../models/errors'
 import type { ModelDependencies } from '../../../types/adapters'
 import type { ImageModelCapabilities } from '../../../types/image-generation'
 
+import { FORK_REPO_URL, PRODUCT_NAME } from '../../../branding'
 const OPENROUTER_API_BASE_URL = 'https://openrouter.ai/api/v1'
 
 export interface OpenRouterImageModelInfo {
@@ -15,8 +16,8 @@ export interface OpenRouterImageModelInfo {
 function getOpenRouterHeaders(apiKey: string): Record<string, string> {
   return {
     Authorization: `Bearer ${apiKey}`,
-    'HTTP-Referer': 'https://chatboxai.app',
-    'X-Title': 'Chatbox AI',
+    'HTTP-Referer': FORK_REPO_URL,
+    'X-Title': PRODUCT_NAME,
   }
 }
 

@@ -14,6 +14,7 @@ import {
   getOpenAIImageGenerationOptions,
 } from './openai-compatible-image'
 
+import { FORK_REPO_URL, PRODUCT_NAME } from '../../../branding'
 interface Options {
   apiKey: string
   apiHost: string
@@ -70,8 +71,8 @@ export default class CustomOpenAIResponses extends AbstractAISDKModel {
       fetch: fetchFunction,
       headers: this.options.apiHost.includes('openrouter.ai')
         ? {
-            'HTTP-Referer': 'https://chatboxai.app',
-            'X-Title': 'Chatbox AI',
+            'HTTP-Referer': FORK_REPO_URL,
+            'X-Title': PRODUCT_NAME,
           }
         : this.options.apiHost.includes('aihubmix.com')
           ? {

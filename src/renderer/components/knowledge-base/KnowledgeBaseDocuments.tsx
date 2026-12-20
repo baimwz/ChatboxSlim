@@ -15,6 +15,7 @@ import {
   Stack,
   Text,
 } from '@mantine/core'
+import { FORK_REPO_URL } from '@shared/branding'
 import {
   KNOWLEDGE_BASE_MAX_FILE_SIZE,
   KNOWLEDGE_BASE_MAX_FILE_SIZE_LABEL,
@@ -885,7 +886,7 @@ const KnowledgeBaseDocuments: React.FC<KnowledgeBaseDocumentsProps> = ({ knowled
                             pageName: JK_PAGE_NAMES.SETTING_PAGE,
                             content: 'kb_error',
                           })
-                          platform.openLink('https://chatboxai.app/login')
+                          platform.openLink(FORK_REPO_URL)
                         }}
                       >
                         {t('Free trial available')} →

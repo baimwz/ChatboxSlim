@@ -4,13 +4,10 @@ import { useLocation } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ICON_SIZE, ICON_STROKE_WIDTH, IconButton } from '@/components/common/IconButton'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
-import { buildChatboxUrl } from '@/packages/remote'
+import { FORK_REPO_URL } from '@shared/branding'
 import platform from '@/platform'
-import { useLanguage, useSettingsStore } from '@/stores/settingsStore'
+import { useSettingsStore } from '@/stores/settingsStore'
 import { isRendererCleanScreenshotMode } from '@/utils/dev-launch'
-
-const IOS_APP_STORE_URL = 'https://apps.apple.com/app/chatbox-ai/id6471368056'
-const ANDROID_APK_URL = 'https://chatboxai.app/zh/install?download=android_apk'
 
 /** Web only: whether the app download prompt is still shown on the current page. */
 export function useWebAppDownloadPromptVisible() {
@@ -30,7 +27,6 @@ function useDismissWebAppDownloadPrompt() {
 /** Desktop-width web: card at the bottom of the sidebar. */
 export function SidebarDesktopDownloadCard() {
   const { t } = useTranslation()
-  const language = useLanguage()
   const dismiss = useDismissWebAppDownloadPrompt()
 
   return (
@@ -68,13 +64,7 @@ export function SidebarDesktopDownloadCard() {
           size="compact-sm"
           fullWidth
           leftSection={<ScalableIcon icon={IconDownload} size={14} />}
-          onClick={() =>
-            platform.openLink(
-              buildChatboxUrl(
-                `/redirect_app/homepage/${language}?utm_source=web&utm_content=sidebar_desktop_prompt#download`
-              )
-            )
-          }
+          onClick={() => platform.openLink(`${FORK_REPO_URL}/releases`)}
         >
           {t('Download Desktop App')}
         </Button>
@@ -93,7 +83,7 @@ export function MobileWebDownloadBanner() {
     return null
   }
 
-  const downloadUrl = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? IOS_APP_STORE_URL : ANDROID_APK_URL
+  const downloadUrl = `${FORK_REPO_URL}/releases`
 
   return (
     <Flex

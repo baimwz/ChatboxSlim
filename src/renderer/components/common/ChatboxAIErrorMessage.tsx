@@ -1,5 +1,6 @@
 import { selectIsSignedIn } from '@chatbox/react/stores'
 import { CircularProgress, Link } from '@mui/material'
+import { FORK_REPO_URL } from '@shared/branding'
 import { ChatboxAIAPIError } from '@shared/models/errors'
 import { type CSSProperties, type FC, type ReactNode, useRef, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -184,21 +185,17 @@ export const ChatboxAIErrorMessage: FC<ChatboxAIErrorMessageProps> = ({
             }}
           />
         ),
-        LinkToHomePage: <LinkTargetBlank style={linkStyle} href="https://chatboxai.app" />,
+        LinkToHomePage: <LinkTargetBlank style={linkStyle} href={FORK_REPO_URL} />,
         LinkToAdvancedFileProcessing: (
           <LinkTargetBlank
             style={linkStyle}
-            href={buildChatboxUrl(
-              `/redirect_app/advanced_file_processing/${settingActions.getLanguage()}?utm_source=app&utm_content=${trackingSource}`
-            )}
+            href={`${FORK_REPO_URL}#readme`}
           />
         ),
         LinkToAdvancedUrlProcessing: (
           <LinkTargetBlank
             style={linkStyle}
-            href={buildChatboxUrl(
-              `/redirect_app/advanced_url_processing/${settingActions.getLanguage()}?utm_source=app&utm_content=${trackingSource}`
-            )}
+            href={`${FORK_REPO_URL}#readme`}
           />
         ),
         OpenDocumentParserSettingButton: (

@@ -9,6 +9,7 @@ import { createOpenAIChatCompletionSseFetch } from '../../../models/utils/openai
 import type { ProviderModelInfo } from '../../../types'
 import type { ModelDependencies } from '../../../types/adapters'
 
+import { FORK_REPO_URL, PRODUCT_NAME } from '../../../branding'
 interface Options {
   apiKey: string
   model: ProviderModelInfo
@@ -49,8 +50,8 @@ export default class OpenRouter extends AbstractAISDKModel {
     return createOpenRouter({
       apiKey: this.options.apiKey,
       headers: {
-        'HTTP-Referer': 'https://chatboxai.app',
-        'X-Title': 'Chatbox AI',
+        'HTTP-Referer': FORK_REPO_URL,
+        'X-Title': PRODUCT_NAME,
       },
       fetch: createOpenAIChatCompletionSseFetch(this.options.customFetch),
     })

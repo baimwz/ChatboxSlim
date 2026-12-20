@@ -1,8 +1,8 @@
 {
-  "name": "xyz.chatboxapp.ce",
-  "productName": "xyz.chatboxapp.ce",
+  "name": "chatbox-cost",
+  "productName": "Chatbox Cost",
   "version": "1.25.1",
-  "description": "A desktop client for multiple cutting-edge AI models",
+  "description": "A local-first AI chat client with per-message cost tracking (unofficial fork of Chatbox)",
   "author": {
     "name": "Mediocre Company",
     "email": "hi@chatboxai.com",

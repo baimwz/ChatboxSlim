@@ -36,9 +36,9 @@ import { useIsSmallScreen, useSidebarWidth } from './hooks/useScreenChange'
 import useVersion from './hooks/useVersion'
 import { navigateToSettings } from './modals/settings-navigation'
 import { trackingEvent } from './packages/event'
-import { buildChatboxUrl } from './packages/remote'
 import platform from './platform'
 import { getSidebarModalSx } from './sidebar-drawer'
+import { FORK_REPO_URL, PRODUCT_NAME } from '@shared/branding'
 import icon from './static/icon.png'
 import { useLanguage } from './stores/settingsStore'
 import { useUIStore } from './stores/uiStore'
@@ -120,9 +120,7 @@ export default function Sidebar() {
   }, [isSmallScreen, setShowSidebar, navigate])
 
   const handleDownloadApp = useCallback(() => {
-    void platform.openLink(
-      buildChatboxUrl(`/redirect_app/homepage/${language}?utm_source=web&utm_content=sidebar_download_app#download`)
-    )
+    void platform.openLink(`${FORK_REPO_URL}/releases`)
     if (isSmallScreen) {
       setShowSidebar(false)
     }
@@ -233,7 +231,7 @@ export default function Sidebar() {
             >
               <Image src={icon} w={20} h={20} />
               <Text span c="chatbox-primary" fz={16} lh="24px" fw={600} truncate>
-                Chatbox
+                {PRODUCT_NAME}
               </Text>
               {/\d/.test(versionHook.version) && (
                 <Text span c="chatbox-tertiary" size="sm">

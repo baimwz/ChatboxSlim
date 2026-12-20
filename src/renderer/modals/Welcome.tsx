@@ -2,6 +2,7 @@ import NiceModal, { useModal } from '@ebay/nice-modal-react'
 import { Button, Image, List, Paper, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { AdaptiveModal } from '@/components/common/AdaptiveModal'
+import { PRODUCT_NAME } from '@shared/branding'
 import icon from '../static/icon.png'
 import { navigateToSettings } from './settings-navigation'
 
@@ -30,7 +31,7 @@ const Welcome = NiceModal.create(() => {
           <Stack gap="sm" align="center">
             <Image src={icon} w={86} h={86} />
             <Stack gap="3xs" align="center">
-              <Title order={3}>Chatbox</Title>
+              <Title order={3}>{PRODUCT_NAME}</Title>
               <Text size="md">{t('An easy-to-use AI client app')}</Text>
             </Stack>
           </Stack>

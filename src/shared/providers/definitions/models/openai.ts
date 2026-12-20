@@ -12,6 +12,7 @@ import { normalizeOpenAIApiHostAndPath } from '../../../utils/llm_utils'
 import { normalizeOpenAIReasoningOptions } from '../../../utils/reasoning-control'
 import { getOpenAIImageGenerationOptions } from './openai-compatible-image'
 
+import { FORK_REPO_URL, PRODUCT_NAME } from '../../../branding'
 interface Options {
   apiKey: string
   apiHost: string
@@ -58,8 +59,8 @@ export default class OpenAI extends AbstractAISDKModel {
     }
     if (this.options.apiHost.includes('openrouter.ai')) {
       return {
-        'HTTP-Referer': 'https://chatboxai.app',
-        'X-Title': 'Chatbox AI',
+        'HTTP-Referer': FORK_REPO_URL,
+        'X-Title': PRODUCT_NAME,
       }
     }
     if (this.options.apiHost.includes('aihubmix.com')) {

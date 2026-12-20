@@ -1,4 +1,5 @@
 import NiceModal from '@ebay/nice-modal-react'
+import { FORK_REPO_URL } from '@shared/branding'
 import {
   ActionIcon,
   Anchor,
@@ -564,7 +565,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
             {baseInfo.description && t(baseInfo.description)}
             {baseInfo.isCustom && language === 'zh-Hans' && (
               <Anchor
-                href="https://docs.chatboxai.app/guides/providers"
+                href={`${FORK_REPO_URL}#readme`}
                 target="_blank"
                 rel="noopener"
                 fz={13}

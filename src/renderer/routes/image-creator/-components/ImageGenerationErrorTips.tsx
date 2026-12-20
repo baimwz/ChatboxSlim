@@ -14,12 +14,12 @@ import { Trans, useTranslation } from 'react-i18next'
 import { QuotaExhaustedCard } from '@/components/chat/QuotaExhaustedCard'
 import { ErrorNotice, ErrorNoticeAction, ErrorNoticeActions, ErrorNoticeDetails } from '@/components/common/ErrorNotice'
 import classes from '@/components/common/ErrorNotice.module.css'
+import { FORK_REPO_URL } from '@shared/branding'
 import LinkTargetBlank from '@/components/common/Link'
 import { AppTooltip as Tooltip } from '@/components/ui/tooltip'
 import { useCopied } from '@/hooks/useCopied'
 import { navigateToSettings } from '@/modals/settings-navigation'
 import { trackingEvent } from '@/packages/event'
-import { buildChatboxUrl } from '@/packages/remote'
 import platform from '@/platform'
 import * as settingActions from '@/stores/settingActions'
 import { useSettingsStore } from '@/stores/settingsStore'
@@ -93,11 +93,7 @@ export function ImageGenerationErrorTips({
         ? t('Service temporarily unavailable')
         : t('Generation Failed')
   const openMorePlans = () => {
-    platform.openLink(
-      buildChatboxUrl(
-        `/redirect_app/view_more_plans/${settingActions.getLanguage()}?utm_source=app&utm_content=image_creator_upgrade_required`
-      )
-    )
+    platform.openLink(`${FORK_REPO_URL}/issues`)
     trackingEvent('click_view_more_plans_button_from_image_creator', {
       event_category: 'user',
     })
@@ -105,8 +101,7 @@ export function ImageGenerationErrorTips({
 
   if (chatboxAIErrorDetail?.name === 'image_points_insufficient' || record.errorCode === 'image_points_insufficient') {
     const canUpgrade = plan === 'lite' || plan === 'pro' || plan === 'free'
-    const locale = i18n.language.startsWith('zh') ? 'zh' : 'en'
-    const buy = () => platform.openLink(buildChatboxUrl(`/${locale}/user`))
+    const buy = () => platform.openLink(`${FORK_REPO_URL}/releases`)
     return (
       <QuotaExhaustedCard
         kind="quota-exhausted"
@@ -121,7 +116,7 @@ export function ImageGenerationErrorTips({
               )
         }
         action={canUpgrade ? 'upgrade-plan' : 'buy-expansion-pack'}
-        onAction={canUpgrade ? () => platform.openLink(buildChatboxUrl(`/${locale}/pricing`)) : buy}
+        onAction={canUpgrade ? () => platform.openLink(`${FORK_REPO_URL}/issues`) : buy}
         secondaryActions={[
           ...(canUpgrade ? [{ label: t('Buy expansion pack'), onClick: buy }] : []),
           { label: t('Retry'), onClick: onRetry, loading: isRetrying },
@@ -156,7 +151,7 @@ export function ImageGenerationErrorTips({
                   onClick={openMorePlans}
                 />
               ),
-              LinkToHomePage: <LinkTargetBlank href="https://chatboxai.app" />,
+              LinkToHomePage: <LinkTargetBlank href={FORK_REPO_URL} />,
             }}
           />
         </Text>

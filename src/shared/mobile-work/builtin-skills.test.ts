@@ -75,8 +75,8 @@ it('defaults to documents and websites and respects explicit skill overrides', a
 it('provides official product guidance and capability-gated image commands', async () => {
   const catalog = createLocalBuiltinSkillCatalog([])
   const loaded = await catalog.load('chatbox-product-info')
-  expect(loaded?.instructions).toContain('https://chatboxai.app/llms.txt')
-  expect(loaded?.instructions).toContain('https://chatboxai.app/pricing.md')
+  expect(loaded?.instructions).toContain('https://github.com/progger/ChatboxCost#readme')
+  expect(loaded?.instructions).toContain('https://github.com/progger/ChatboxCost/issues')
   expect(loaded?.instructions).toContain('parse_link')
   expect(loaded?.instructions).toContain('enable web browsing')
   expect(loaded?.instructions).toContain('capabilities reports imageGeneration=true')

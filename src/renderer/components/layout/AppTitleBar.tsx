@@ -11,6 +11,7 @@ import useNeedRoomForWinControls from '@/hooks/useNeedRoomForWinControls'
 import { useIsSmallScreen, useSidebarWidth } from '@/hooks/useScreenChange'
 import { navigateToSettings } from '@/modals/settings-navigation'
 import platform from '@/platform'
+import { PRODUCT_NAME } from '@shared/branding'
 import icon from '@/static/icon.png'
 import { useUIStore } from '@/stores/uiStore'
 import { IconButton } from '../common/IconButton'
@@ -69,7 +70,7 @@ export function AppTitleBar() {
           <Flex align="center" gap="xs" miw={0} className="controls cursor-pointer" onClick={openAboutSettings}>
             <Image src={icon} w={18} h={18} />
             <Text span fz={14} fw={600} lh="20px" c="chatbox-primary" truncate>
-              Chatbox
+              {PRODUCT_NAME}
             </Text>
           </Flex>
         )}

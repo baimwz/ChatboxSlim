@@ -9,7 +9,7 @@ import { trackJkClickEvent } from '@/analytics/jk'
 import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { cancelConfetti, confetti } from '@/components/Confetti'
 import { navigateToSettings } from '@/modals/settings-navigation'
-import { buildChatboxUrl } from '@/packages/remote'
+import { FORK_REPO_URL } from '@shared/branding'
 import platform from '@/platform'
 import { authInfoStore, useAuthInfoStore } from '@/stores/authInfoStore'
 import { onboardingStore, useOnboardingStore } from '@/stores/onboardingStore'
@@ -197,8 +197,8 @@ export function useGuideSession(): UseGuideSessionReturn {
       }
       // Show initial greeting with cards using fast streaming
       const isChinese = language.startsWith('zh')
-      const guideUrl = buildChatboxUrl('/redirect_app/guide')
-      const helpCenterUrl = buildChatboxUrl('/redirect_app/help_center')
+      const guideUrl = `${FORK_REPO_URL}#readme`
+      const helpCenterUrl = `${FORK_REPO_URL}/issues`
 
       const greeting = isChinese
         ? [

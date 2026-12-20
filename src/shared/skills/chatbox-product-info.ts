@@ -1,9 +1,11 @@
+import { FORK_REPO_URL } from '../branding'
+
 export const CHATBOX_PRODUCT_SOURCES = `## Source of truth
 
-- Start from https://chatboxai.app/llms.txt for current machine-readable discovery links.
-- For pricing, subscriptions, paid plans, usage limits, or billing, follow the "Machine-readable pricing" link from llms.txt, currently https://chatboxai.app/pricing.md.
-- For product guides, follow the guide link from llms.txt.
-- For developer, authentication, API, MCP, or integration questions, follow the relevant docs links from llms.txt.`
+- This is the unofficial Chatbox Cost fork: ${FORK_REPO_URL}
+- For setup, features and troubleshooting, start from ${FORK_REPO_URL}#readme.
+- For bug reports and feature requests, use ${FORK_REPO_URL}/issues.
+- This fork does not operate the upstream Chatbox AI cloud service; do not invent account, quota or billing details.`
 
 export const CHATBOX_PRODUCT_ANSWERING_RULES = `## Answering rules
 

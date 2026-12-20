@@ -2,6 +2,7 @@ import { createOpenAI } from '@ai-sdk/openai'
 import type { ImageModel } from 'ai'
 import { getOpenAIImageSizeForRatio } from '../image-models'
 
+import { FORK_REPO_URL, PRODUCT_NAME } from '../../../branding'
 export function getOpenAIImageGenerationOptions(
   modelId: string,
   aspectRatio?: string
@@ -14,8 +15,8 @@ export function getOpenAIImageGenerationOptions(
 export function compatibleImageApiHeaders(apiHost: string): Record<string, string> | undefined {
   if (apiHost.includes('openrouter.ai')) {
     return {
-      'HTTP-Referer': 'https://chatboxai.app',
-      'X-Title': 'Chatbox AI',
+      'HTTP-Referer': FORK_REPO_URL,
+      'X-Title': PRODUCT_NAME,
     }
   }
   if (apiHost.includes('aihubmix.com')) {

@@ -1,6 +1,9 @@
 import type { Message, MessageToolCallPart } from '../types/session'
 import { getMessageText } from './message'
 import type { ExportableThread } from './row-chat-export'
+const FORK_URL = 'https://github.com/progger/ChatboxCost'
+const FORK_PRODUCT_NAME = 'Chatbox Cost'
+
 export {
   type ExportableThread,
   type ExportThreadSelection,
@@ -159,9 +162,8 @@ export async function formatChatAsMarkdown(
   }
   content += '--------------------\n\n'
   content += `
-<a href="https://chatboxai.app" style="display: flex; align-items: center;">
-<img src='https://chatboxai.app/icon.png' style='width: 40px; height: 40px; padding-right: 6px'>
-<b style='font-size:30px'>Chatbox AI</b>
+<a href="${FORK_URL}" style="display: flex; align-items: center;">
+<b style='font-size:30px'>${FORK_PRODUCT_NAME}</b>
 </a>
 `
   return content
@@ -232,6 +234,6 @@ export async function formatChatAsTxt(
     content += '\n\n\n\n'
   }
   content += `========================================================================\n\n`
-  content += `Chatbox AI (https://chatboxai.app)`
+  content += `${FORK_PRODUCT_NAME} (${FORK_URL})`
   return content
 }

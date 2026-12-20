@@ -63,8 +63,8 @@ describe('OpenRouter image model discovery', () => {
       method: 'GET',
       headers: {
         Authorization: 'Bearer test-key',
-        'HTTP-Referer': 'https://chatboxai.app',
-        'X-Title': 'Chatbox AI',
+        'HTTP-Referer': 'https://github.com/progger/ChatboxCost',
+        'X-Title': 'Chatbox Cost',
       },
       useProxy: false,
     })

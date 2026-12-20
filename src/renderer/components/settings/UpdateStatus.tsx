@@ -15,7 +15,7 @@ import { ICON_STROKE_WIDTH } from '@/components/common/IconButton'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
 import { useCopied } from '@/hooks/useCopied'
 import { getLogger } from '@/lib/utils'
-import { buildChatboxUrl } from '@/packages/remote'
+import { FORK_REPO_URL, PRODUCT_NAME } from '@shared/branding'
 import platform from '@/platform'
 import iconPNG from '@/static/icon.png'
 import { installUpdate, useUpdateStore } from '@/stores/updateStore'
@@ -33,7 +33,7 @@ export function AppVersionHeader({ version }: { version: string }) {
       <Image src={iconPNG} w={56} h={56} radius="lg" />
       <Stack gap={2} miw={0}>
         <Text component="h2" m={0} fz={18} fw={600} lh="26px">
-          Chatbox
+          {PRODUCT_NAME}
         </Text>
         {hasVersion && (
           <Flex align="center" gap="xs">
@@ -140,7 +140,7 @@ function DesktopUpdateStatus({ language }: { language: string }) {
   const updateVersion = useUpdateStore((s) => s.version)
   const lastCheckedAt = useUpdateStore((s) => s.lastCheckedAt)
   const versionLabel = updateVersion ? `v${updateVersion}` : ''
-  const changelogUrl = `https://chatboxai.app/${language.split('-')[0] || 'en'}/help-center/changelog`
+  const changelogUrl = `${FORK_REPO_URL}/releases`
 
   const handleCheck = async () => {
     useUpdateStore.setState({ status: 'checking', error: null })
@@ -233,7 +233,7 @@ function DesktopUpdateStatus({ language }: { language: string }) {
                 variant="subtle"
                 color="chatbox-secondary"
                 fw={400}
-                onClick={() => platform.openLink(buildChatboxUrl('/redirect_app/homepage/'))}
+                onClick={() => platform.openLink(`${FORK_REPO_URL}/releases`)}
               >
                 {t('Download from official site')}
               </Button>
@@ -271,7 +271,7 @@ function DesktopUpdateStatus({ language }: { language: string }) {
 
 function ExternalUpdateStatus({ language, needCheckUpdate }: { language: string; needCheckUpdate: boolean }) {
   const { t } = useTranslation()
-  const openDownloadPage = () => platform.openLink(buildChatboxUrl(`/redirect_app/check_update/${language}`))
+  const openDownloadPage = () => platform.openLink(`${FORK_REPO_URL}/releases`)
 
   if (needCheckUpdate) {
     return (

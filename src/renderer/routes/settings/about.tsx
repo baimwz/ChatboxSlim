@@ -1,16 +1,14 @@
-import { Anchor, Flex, Image, Popover, SimpleGrid, Text, UnstyledButton } from '@mantine/core'
+import { Anchor, Flex, SimpleGrid, Text, UnstyledButton } from '@mantine/core'
 import { IconArrowUpRight, IconChevronDown, IconFileText, IconHelpCircle, IconMessageReport } from '@tabler/icons-react'
+import { FORK_REPO_SLUG, FORK_REPO_URL } from '@shared/branding'
 import { createFileRoute } from '@tanstack/react-router'
-import { forwardRef, type ReactNode, useState } from 'react'
+import { forwardRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ICON_SIZE, ICON_STROKE_WIDTH } from '@/components/common/IconButton'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
 import BrandGithub from '@/components/icons/BrandGithub'
-import BrandRedNote from '@/components/icons/BrandRedNote'
-import BrandWechat from '@/components/icons/BrandWechat'
 import {
   SettingSwitchRow,
-  SettingsListItem,
   SettingsPage,
   SettingsSection,
   useSettingsDensity,
@@ -18,9 +16,7 @@ import {
 import { AppVersionHeader, UpdateStatusCard } from '@/components/settings/UpdateStatus'
 import { useIsSmallScreen } from '@/hooks/useScreenChange'
 import useVersion from '@/hooks/useVersion'
-import { buildChatboxUrl } from '@/packages/remote'
 import platform from '@/platform'
-import IMG_WECHAT_QRCODE from '@/static/wechat_qrcode.png'
 import { useLanguage, useSettingsStore } from '@/stores/settingsStore'
 
 export const Route = createFileRoute('/settings/about')({
@@ -35,10 +31,8 @@ export function RouteComponent() {
   const autoUpdate = useSettingsStore((s) => s.autoUpdate)
   const betaUpdate = useSettingsStore((s) => s.betaUpdate)
   const setSettings = useSettingsStore((s) => s.setSettings)
-  const helpLanguage = language.split('-')[0] || 'en'
   const hasVersion = /\d/.test(version.version)
   const isSmallScreen = useIsSmallScreen()
-  const [wechatOpened, setWechatOpened] = useState(false)
 
   return (
     <SettingsPage title={t('About & Updates')} description={t('Version, updates and startup behavior.')}>
@@ -81,81 +75,31 @@ export function RouteComponent() {
               ? (t("What's new in {{version}}", { version: version.version }) ?? undefined)
               : undefined
           }
-          onClick={() => platform.openLink(`https://chatboxai.app/${helpLanguage}/help-center/changelog`)}
+          onClick={() => platform.openLink(`${FORK_REPO_URL}/releases`)}
         />
         <LinkRow
           icon={rowIcon(IconHelpCircle)}
           label={t('FAQs')}
-          onClick={() => platform.openLink(`https://chatboxai.app/${helpLanguage}/help-center/chatbox-ai-service-faqs`)}
+          onClick={() => platform.openLink(`${FORK_REPO_URL}#readme`)}
         />
         <LinkRow
           icon={rowIcon(IconMessageReport)}
           label={t('Feedback')}
-          onClick={() => platform.openLink(buildChatboxUrl(`/redirect_app/feedback/${language}`))}
+          onClick={() => platform.openLink(`${FORK_REPO_URL}/issues`)}
         />
       </SettingsSection>
-      {isSmallScreen ? (
-        // Small screens list the community accounts as rows of one group; WeChat expands its QR code in place.
-        <SettingsSection title={t('Community')}>
-          <LinkRow
+      <SettingsSection title={t('Community')} bare>
+        <SimpleGrid cols={{ base: 1, xs: 1 }} spacing="xs">
+          <CommunityCard
             icon={<BrandGithub className="h-4 w-4" />}
-            label="GitHub"
-            description="chatboxai/chatbox"
-            onClick={() => platform.openLink('https://github.com/chatboxai/chatbox')}
+            title="GitHub"
+            description={FORK_REPO_SLUG}
+            onClick={() => platform.openLink(FORK_REPO_URL)}
           />
-          <LinkRow
-            icon={<BrandRedNote className="h-4 w-4" />}
-            label={t('RedNote')}
-            description={t('Chatbox official account')}
-            onClick={() => platform.openLink('https://www.xiaohongshu.com/user/profile/67b581b6000000000e01d11f')}
-          />
-          <LinkRow
-            icon={<BrandWechat className="h-4 w-4" />}
-            label={t('WeChat')}
-            description={t('Click to show QR code')}
-            expanded={wechatOpened}
-            onClick={() => setWechatOpened((opened) => !opened)}
-          />
-          {wechatOpened && (
-            <SettingsListItem className="justify-center">
-              <Image src={IMG_WECHAT_QRCODE} alt={t('QR Code')} w={160} h={160} />
-            </SettingsListItem>
-          )}
-        </SettingsSection>
-      ) : (
-        <SettingsSection title={t('Community')} bare>
-          <SimpleGrid cols={{ base: 1, xs: 3 }} spacing="xs">
-            <CommunityCard
-              icon={<BrandGithub className="h-4 w-4" />}
-              title="GitHub"
-              description="chatboxai/chatbox"
-              onClick={() => platform.openLink('https://github.com/chatboxai/chatbox')}
-            />
-            <CommunityCard
-              icon={<BrandRedNote className="h-4 w-4" />}
-              title={t('RedNote')}
-              description={t('Chatbox official account')}
-              onClick={() => platform.openLink('https://www.xiaohongshu.com/user/profile/67b581b6000000000e01d11f')}
-            />
-            <Popover position="top" withArrow shadow="md">
-              <Popover.Target>
-                <CommunityCard
-                  icon={<BrandWechat className="h-4 w-4" />}
-                  title={t('WeChat')}
-                  description={t('Click to show QR code')}
-                />
-              </Popover.Target>
-              <Popover.Dropdown>
-                <Image src={IMG_WECHAT_QRCODE} alt={t('QR Code')} w={160} h={160} />
-              </Popover.Dropdown>
-            </Popover>
-          </SimpleGrid>
-        </SettingsSection>
-      )}
+        </SimpleGrid>
+      </SettingsSection>
       <Flex gap={isSmallScreen ? 20 : 'md'} wrap="wrap" justify={isSmallScreen ? 'center' : undefined} px="xxs" pb="md">
-        <FooterLink href={buildChatboxUrl(`/redirect_app/homepage/${language}`)}>{t('Official Site')}</FooterLink>
-        <FooterLink href="https://chatboxai.app/privacy">{t('Privacy Policy')}</FooterLink>
-        <FooterLink href="https://chatboxai.app/terms">{t('User Terms')}</FooterLink>
+        <FooterLink href={FORK_REPO_URL}>GitHub</FooterLink>
       </Flex>
     </SettingsPage>
   )
@@ -252,7 +196,7 @@ interface CommunityCardProps {
   onClick?: () => void
 }
 
-/** A community account; forwards its ref so it can anchor the WeChat QR popover. */
+/** A community account; forwards its ref so it can anchor a popover. */
 const CommunityCard = forwardRef<HTMLButtonElement, CommunityCardProps>(
   ({ icon, title, description, onClick, ...props }, ref) => (
     <UnstyledButton

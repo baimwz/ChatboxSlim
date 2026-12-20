@@ -1,4 +1,5 @@
 import { app, type BrowserWindow, Menu, type MenuItemConstructorOptions, shell } from 'electron'
+import { FORK_REPO_URL, PRODUCT_NAME } from '../shared/branding'
 import { isDebugBuild } from './build-flags'
 import Locale from './locales'
 
@@ -79,17 +80,17 @@ export default class MenuBuilder {
 
   buildDarwinTemplate(): MenuItemConstructorOptions[] {
     const subMenuAbout: DarwinMenuItemConstructorOptions = {
-      label: 'Chatbox',
+      label: PRODUCT_NAME,
       submenu: [
         {
-          label: 'About Chatbox',
+          label: `About ${PRODUCT_NAME}`,
           selector: 'orderFrontStandardAboutPanel:',
         },
         { type: 'separator' },
         { label: 'Services', submenu: [] },
         { type: 'separator' },
         {
-          label: 'Hide Chatbox',
+          label: `Hide ${PRODUCT_NAME}`,
           accelerator: 'Command+H',
           selector: 'hide:',
         },
@@ -219,15 +220,15 @@ export default class MenuBuilder {
       label: 'Help',
       submenu: [
         {
-          label: 'Learn More',
+          label: 'Project Homepage',
           click() {
-            shell.openExternal('https://chatboxai.app')
+            shell.openExternal(FORK_REPO_URL)
           },
         },
         {
           label: 'Github Repo',
           click() {
-            shell.openExternal('https://github.com/chatboxai/chatbox')
+            shell.openExternal(FORK_REPO_URL)
           },
         },
         // {
@@ -239,7 +240,7 @@ export default class MenuBuilder {
         {
           label: 'Search Issues',
           click() {
-            shell.openExternal('https://github.com/chatboxai/chatbox/issues?q=is%3Aissue')
+            shell.openExternal(`${FORK_REPO_URL}/issues`)
           },
         },
       ],
@@ -301,15 +302,15 @@ export default class MenuBuilder {
         label: 'Help',
         submenu: [
           {
-            label: 'Learn More',
+            label: 'Project Homepage',
             click() {
-              shell.openExternal('https://chatboxai.app')
+              shell.openExternal(FORK_REPO_URL)
             },
           },
           {
             label: 'Github Repo',
             click() {
-              shell.openExternal('https://github.com/chatboxai/chatbox')
+              shell.openExternal(FORK_REPO_URL)
             },
           },
           // {
@@ -321,7 +322,7 @@ export default class MenuBuilder {
           {
             label: 'Search Issues',
             click() {
-              shell.openExternal('https://github.com/chatboxai/chatbox/issues?q=is%3Aissue')
+              shell.openExternal(`${FORK_REPO_URL}/issues`)
             },
           },
         ],
