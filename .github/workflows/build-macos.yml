@@ -51,7 +51,13 @@ jobs:
             packages/chatbox-core/src/domain/settings/settings-migrations.test.ts \
             packages/chatbox-core/src/application/model/provider-catalog.test.ts \
             src/shared/models/message-cost.test.ts \
-            src/renderer/routes/settings/-messageMeta.test.ts
+            src/renderer/routes/settings/-messageMeta.test.ts \
+            src/main/analystic-node.test.ts \
+            src/main/store-node.test.ts \
+            src/main/user-data-compat.test.ts \
+            src/shared/defaults.test.ts \
+            src/renderer/setup/telemetry_init.test.ts \
+            src/renderer/setup/ga_init.test.ts
 
       - name: Build app
         run: pnpm run build

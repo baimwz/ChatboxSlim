@@ -6,7 +6,7 @@
 > eingearbeitet werden.
 
 Dieser Fork basiert auf `chatboxai/chatbox` v1.25.1 (`main`, Stand Commit
-`4d524f26 "chore: prepare open 1.25.1 release"`) und enthält **sechs eigene
+`4d524f26 "chore: prepare open 1.25.1 release"`) und enthält **zehn eigene
 Commits** auf `main` (Rebase-Stand 2026-12-20):
 
 | Commit-Betreff | Inhalt |
@@ -17,6 +17,10 @@ Commits** auf `main` (Rebase-Stand 2026-12-20):
 | `build: fix electron-builder …` | electron-builder-Fixes für lokales macOS-Packaging |
 | `build: disable auto-update …` | Auto-Update deaktiviert (Fork wird nie vom Original ersetzt) |
 | `ci: add macOS GitHub Actions …` | GitHub-Actions-Workflow für macOS-Build/Release |
+| `chore(telemetry)` | Sentry, Google Analytics, Plausible und JK-Tracking als No-Ops; Upstream-IDs entfernt |
+| `feat(branding)` | Produktname `Chatbox Cost`, App-ID `dev.chatboxcost.app`, eigene Icons, Fork-Links |
+| `fix(data)` | Legacy-User-Data-Verzeichnis wird früh explizit beibehalten |
+| `docs: update CUSTOM_BUILD …` | Doku für öffentlichen Fork aktualisiert |
 
 > Hinweis: v1.25.1 bringt upstream ein eigenes **Token-Usage-Dashboard**
 > (Settings → Token Usage, `src/shared/token-usage/*`) mit; das ist eine
@@ -95,6 +99,74 @@ einfach. Konkret:
 **Bewusst behalten:** models.dev-Registry, MCP, Agent-Mode, RAG,
 Datei-Backups/Exporte, alle lokalen Features.
 
+### Teil C – Telemetrie vollständig deaktiviert (Commit 7)
+
+Prinzip: **Adapter/Interfaces bleiben, Netzwerk und IDs verschwinden.**
+
+- **Sentry:** `src/main/adapters/sentry.ts`, `src/renderer/adapters/sentry.ts`,
+  `src/renderer/setup/sentry_init.ts` und `src/renderer/utils/sentry.ts` sind
+  No-Ops ohne `@sentry/*`-Import. DSN `sentry.midway.run` ist aus dem Code
+  entfernt. `initSentry()` liefert immer `false`, `captureException`/
+  `withScope`/`reportError` senden nichts, `flushSentry` resolved sofort.
+- **Google Analytics:** `src/main/analystic-node.ts`, `src/renderer/setup/ga_init.ts`
+  und die `initTracking`/`trackingEvent`-Methoden der Plattformen sind No-Ops.
+  GA-ID `G-B365F44W6E` und API-Secret sind entfernt; `src/shared/analytics.ts`
+  exportiert nur noch einen leeren Kompatibilitäts-String.
+- **Plausible/JK:** `src/renderer/setup/plausible_init.ts`,
+  `jk_analytics_init.ts`, `src/renderer/utils/track.ts` und
+  `src/renderer/packages/event.ts` senden nichts mehr.
+- **HTML-Einstiege:** gtag-/Plausible-Scripts aus `src/renderer/index.html`,
+  `index.ejs` und `index.web.ejs` entfernt.
+- **Setting:** `allowReportingAndTracking` steht standardmäßig auf `false`
+  (Schema bleibt für alte Profile erhalten), hat aber **keinerlei Wirkung**;
+  der Schalter in Einstellungen → Erweitert wurde entfernt.
+- **Session-Diagnostics/ErrorBoundary:** Fehler bleiben in lokalen Logs/UI;
+  kein Report an den Upstream.
+
+### Teil D – Eigenes Branding (Commit 8)
+
+- **Produkt/IDs:** `productName: Chatbox Cost`, `appId: dev.chatboxcost.app`,
+  `artifactName: ChatboxCost-${version}-${arch}.${ext}` (Windows analog
+  `ChatboxCost-${version}-${arch}-Setup.${ext}`). `package.json` und
+  `release/app/package.json` führen `name: chatbox-cost`,
+  `productName: Chatbox Cost`. `publish` bleibt entfernt, Auto-Update aus.
+- **Icons:** Eigenes, schlichtes Motiv (Chat-Bubble mit `$`-Münze auf
+  Teal-Blau-Verlauf) aus `assets/icon.svg` / `assets/iconTemplate.svg`.
+  Generator: `python3 scripts/generate-fork-icons.py` (Pillow). Er erzeugt
+  `assets/icon.{png,icns,ico}`, `assets/icons/*`, Tray-Templates,
+  `icons/*.webp`, Renderer-Icons/Favicons, App-Icon-Picker, Notification-Cover
+  sowie die Mobile-/Splash-Quellen in `resources/`. **Kein Original-Chatbox-Logo
+  mehr im Build.** Das Motiv ist ein eigener, bewusst einfacher Platzhalter und
+  kann später durch ein professionelles Design ersetzt werden.
+- **UI/Menü/Texte:** Fenstertitel, Splash, Sidebar-/TitleBar-Name, Welcome-Modal,
+  About-Seite, Tray-Tooltip, macOS-Menü und Windows-App-Name zeigen
+  `Chatbox Cost`. Menü-/About-/Feedback-/Changelog-Links verweisen auf das
+  Fork-Repo (`FORK_REPO_URL` in `src/shared/branding.ts`, aktuell
+  `https://github.com/progger/ChatboxCost` – bei anderem GitHub-Namen dort
+  anpassen). Chat-Exporte tragen `Chatbox Cost` + Fork-URL; Provider-Header
+  (`HTTP-Referer`/`X-Title`) nutzen ebenfalls die Fork-Daten.
+- **Nicht geändert:** interne Identifier (`chatbox-databases`, `chatbox-blobs`,
+  `config.json`, IPC-Kanäle, Protokoll `chatbox://`, DB-Schemata) bleiben für
+  Datenkompatibilität unverändert. Cloud-API-Endpunkte in soft-removed
+  Code-Pfaden bleiben technisch vorhanden, sind aber ohne Cloud-UI unerreichbar.
+
+### Teil E – Datenkompatibilität (Commit 9)
+
+- `src/main/user-data-compat.ts` wird in `main.ts` **vor** jedem Modul geladen,
+  das `app.getPath('userData')` liest (insbesondere vor
+  `legacy-database-migration.ts` und `store-node.ts`).
+- Es setzt `userData` früh explizit auf das bisherige Verzeichnis:
+  1. `~/Library/Application Support/xyz.chatboxapp.app` (dokumentierter
+     offizieller Pfad), falls vorhanden,
+  2. sonst `~/Library/Application Support/xyz.chatboxapp.ce` (bisheriger
+     `productName` in `release/app/package.json`), falls vorhanden,
+  3. sonst (frische Installation) `~/Library/Application Support/xyz.chatboxapp.app`.
+- `--user-data-dir` und `CHATBOX_QA=1` werden nicht überschrieben (isolierte
+  Test-/QA-Profile bleiben intakt).
+- Es wird **nichts verschoben, gelöscht oder kopiert**; die offizielle App
+  bleibt unberührt. Bestehende Chats, Settings, Wissensdatenbank, RAG-Indizes
+  und Anhänge werden direkt weiterverwendet. Details in Abschnitt 5.
+
 ---
 
 ## 2. Build (macOS x64, Intel MBP 2019)
@@ -154,10 +226,10 @@ Hinweise:
 
 | Datei | Architektur |
 |---|---|
-| `release/build/Chatbox-1.25.0.dmg` | **x64 (Intel)** ← für den MBP 2019 |
-| `release/build/Chatbox-1.25.0-mac.zip` | x64 (zip) |
-| `release/build/Chatbox-1.25.0-arm64.dmg` | Apple Silicon |
-| `release/build/mac/Chatbox.app` | x64 App (unpacked) |
+| `release/build/ChatboxCost-1.25.1-x64.dmg` | **x64 (Intel)** ← für den MBP 2019 |
+| `release/build/ChatboxCost-1.25.1-x64.zip` | x64 (zip) |
+| `release/build/ChatboxCost-1.25.1-arm64.dmg` | Apple Silicon |
+| `release/build/mac/Chatbox Cost.app` | x64 App (unpacked) |
 
 ### Schnelle Verifikation ohne Volle-Paket-Build
 
@@ -246,14 +318,26 @@ Version ersetzen. Deshalb:
 
 ---
 
-## 5. Daten (gemeinsam mit der offiziellen App)
+## 5. Daten (kompatibel mit offizieller App und altem Fork)
 
-Beide Apps haben die Bundle-ID `xyz.chatboxapp.app` und nutzen dasselbe
-Electron-User-Data-Verzeichnis:
+Der Fork heißt jetzt `Chatbox Cost` (App-ID `dev.chatboxcost.app`), **nutzt aber
+weiterhin das bisherige User-Data-Verzeichnis**. Das ist wichtig, weil Electron
+den Pfad normalerweise aus `productName`/`name` ableitet und die Umbenennung
+sonst alle Chats/Settings/KBs unsichtbar machen würde.
 
-```
-~/Library/Application Support/xyz.chatboxapp.app/
-```
+Auflösung beim Start (`src/main/user-data-compat.ts`, vor jedem Pfadzugriff):
+
+1. Existiert `~/Library/Application Support/xyz.chatboxapp.app/` → dieses
+   Verzeichnis (dokumentierter Pfad der offiziellen App).
+2. Sonst, falls vorhanden: `~/Library/Application Support/xyz.chatboxapp.ce/`
+   (bisheriger `productName` in `release/app/package.json`).
+3. Sonst (frische Installation): `~/Library/Application Support/xyz.chatboxapp.app/`.
+
+`app.setPath('userData', ...)` wird synchron als Side-Effect-Modul geladen,
+bevor `legacy-database-migration.ts`, `store-node.ts` oder ein anderes Modul
+`app.getPath('userData')` aufruft. `--user-data-dir` und `CHATBOX_QA=1` bleiben
+unangetastet. Es wird **nichts kopiert, verschoben oder gelöscht**; die offizielle
+App wird nicht beschädigt.
 
 Dort liegen **alle** Daten (kein Import/Export nötig):
 - `IndexedDB/` — Sessions/Chats
@@ -265,9 +349,12 @@ Dort liegen **alle** Daten (kein Import/Export nötig):
 Regeln:
 - **Nie beide Apps gleichzeitig laufen lassen** (SQLite-WAL/IndexedDB-Locks).
 - Vor dem ersten Start des Custom-Builds Backup ziehen
-  (`cp -a ... xyz.chatboxapp.app.backup`).
+  (`cp -a "$HOME/Library/Application Support/xyz.chatboxapp.app" "$HOME/Library/Application Support/xyz.chatboxapp.app.backup"`;
+  bei Bedarf analog `.ce`).
 - Deinstallieren der offiziellen App (Papierkorb) berührt dieses
   Verzeichnis nicht — Daten bleiben.
+- Update vom alten Fork: einfach das neue `Chatbox Cost.app`-Bundle bauen/starten;
+  es findet das bestehende Datenverzeichnis automatisch. Kein manueller Import.
 
 ---
 
@@ -286,18 +373,19 @@ Verteilen sind ausdrücklich erlaubt, **wenn**:
 4. keine zusätzlichen Nutzungsbeschränkungen/DRM aufgezwungen werden.
 
 **Markenrecht ist nicht von der GPL abgedeckt** (GPLv3 §7(e)): Name
-„Chatbox“, Logo/Icons und `chatboxai.app` sind Marken des Upstreams. Ein
-öffentlicher Fork sollte deshalb deutlich als **inoffizieller Fork**
-gekennzeichnet werden; am sichersten mit eigenem Produktnamen/Icon.
-Aktuell stehen `productName: Chatbox`, `appId: xyz.chatboxapp.app` und die
-Original-Icons in `assets/` – eine Umbenennung ändert aber auch den
-User-Data-Pfad (Daten-Migration nötig).
+„Chatbox“, Logo/Icons und `chatboxai.app` sind Marken des Upstreams. Der Fork
+ist deshalb als **inoffizieller Fork** gekennzeichnet: `productName: Chatbox Cost`,
+`appId: dev.chatboxcost.app`, eigene Icons (Platzhalter-Motiv, siehe Teil D) und
+Fork-Repo-Links statt `chatboxai.app`. GPL-Attribution bleibt in `LICENSE`,
+`README.md` und dieser Datei erhalten.
 
-**Telemetrie vor Veröffentlichung prüfen:** Der Code enthält weiterhin die
-Sentry-DSN und Google-Analytics-ID des Upstreams;
-`allowReportingAndTracking` ist standardmäßig `true`. Öffentliche Builds
-sollten diese Telemetrie deaktivieren/entfernen, damit keine Nutzerdaten an
-die Infrastruktur des Upstreams gehen.
+**Telemetrie:** Sentry, Google Analytics, Plausible und JK-Tracking sind
+vollständig deaktiviert (No-Ops); DSN, GA-ID, API-Secret und Tracking-Scripts
+sind aus dem Code entfernt. `allowReportingAndTracking` steht auf `false` und
+hat keine Wirkung mehr. Vor Releases per `rg` prüfen, dass
+`sentry.midway.run`, `G-B365F44W6E`, `googletagmanager` und
+`plausible.midway.run` nicht mehr in `src/`, `packages/`, `assets/` oder im
+Build auftauchen.
 
 ### GitHub Actions
 
@@ -306,7 +394,9 @@ per „Run workflow“) macOS x64 (`macos-15-intel`) und arm64 (`macos-15`),
 führt Typecheck + Fork-Tests aus und hängt DMG/ZIP an das GitHub-Release.
 Die Builds sind **nicht notarisiert** (kein Apple-Developer-Zertifikat):
 macOS Gatekeeper warnt beim ersten Start (Rechtsklick → Öffnen bzw.
-`xattr -dr com.apple.quarantine /Applications/Chatbox.app`).
+`xattr -dr com.apple.quarantine "/Applications/Chatbox Cost.app"`).
+Die Workflow-Uploads nutzen `release/build/*.dmg` / `*.zip` und passen damit
+weiterhin zu den neuen Artefaktnamen `ChatboxCost-<version>-<arch>.<ext>`.
 Windows/Linux sind bewusst nicht in der Pipeline (Windows-Signierskript
 `custom_win_sign.js` fehlt im öffentlichen Repo).
 
@@ -315,7 +405,7 @@ Windows/Linux sind bewusst nicht in der Pipeline (Windows-Signierskript
 ```bash
 # Fork auf GitHub anlegen, dann:
 git remote rename origin upstream
-git remote add origin https://github.com/<user>/<repo>.git
+git remote add origin https://github.com/<user>/ChatboxCost.git
 git push -u origin main
 
 # Release-Build auslösen:
@@ -323,16 +413,24 @@ git tag v1.25.1-fork.1
 git push origin v1.25.1-fork.1
 ```
 
-Upstream bleibt so als `upstream` für spätere Rebase-Updates erhalten.
+Falls der GitHub-Owner/Repo-Name von `progger/ChatboxCost` abweicht:
+`FORK_REPO_SLUG` in `src/shared/branding.ts` anpassen (wird für Menü, About,
+Fehler-/Export-Links und Provider-Header verwendet). Upstream bleibt als
+`upstream` für spätere Rebase-Updates erhalten.
 
 ---
 
 ## 7. Offene To-dos
 
+- [x] Telemetrie (Sentry/GA/Plausible/JK) für öffentliche Builds deaktiviert
+- [x] Branding (Name/Icon/appId/Artefaktname) für öffentlichen Fork angepasst
+- [x] User-Data-Pfad kompatibel beibehalten (keine Migration nötig)
 - [ ] GitHub-Fork erstellen (macht der Nutzer selbst), Remote `origin`
-      setzen und `main` pushen
-- [ ] Telemetrie (Sentry/GA) für öffentliche Builds deaktivieren
-- [ ] Optional: Branding (Name/Icon/appId) für öffentlichen Fork anpassen
-- [ ] x64-DMG bauen und auf dem Intel MBP testen (Kosten-Chip bei einem
-      echten OpenRouter-Request prüfen)
+      setzen und `main` pushen; ggf. `FORK_REPO_SLUG` in `src/shared/branding.ts`
+      auf den echten GitHub-Namen setzen
+- [ ] Neue Icons manuell sichtprüfen (Dock/Finder/Tray/Installer/About/Web-Favicon)
+- [ ] x64-DMG bauen und auf dem Intel MBP testen (Start, Daten vom alten Fork,
+      Kosten-Chip bei einem echten OpenRouter-Request prüfen)
 - [ ] Optional: Node 22 für saubere Build-Umgebung installieren
+- [ ] Optional: eigenes professionelles Icon-Design statt des schlichten
+      Platzhalter-Motivs aus `assets/icon.svg`
