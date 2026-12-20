@@ -1,4 +1,4 @@
-# Custom Build: Kostenanzeige + lokale Provider (kein Chatbox-AI-Cloud-Zwang)
+# Custom Build: Chatbox Slim (entschlackter Local-/BYOK-Fork ohne Chatbox-AI-Cloud)
 
 > **Wichtig für zukünftige Sessions:** Lies diese Datei zuerst! Sie erklärt,
 > was dieser Fork vom offiziellen [`chatboxai/chatbox`](https://github.com/chatboxai/chatbox)
@@ -6,7 +6,7 @@
 > eingearbeitet werden.
 
 Dieser Fork basiert auf `chatboxai/chatbox` v1.25.1 (`main`, Stand Commit
-`4d524f26 "chore: prepare open 1.25.1 release"`) und enthält **zehn eigene
+`4d524f26 "chore: prepare open 1.25.1 release"`) und enthält **zwölf eigene
 Commits** auf `main` (Rebase-Stand 2026-12-20):
 
 | Commit-Betreff | Inhalt |
@@ -18,9 +18,11 @@ Commits** auf `main` (Rebase-Stand 2026-12-20):
 | `build: disable auto-update …` | Auto-Update deaktiviert (Fork wird nie vom Original ersetzt) |
 | `ci: add macOS GitHub Actions …` | GitHub-Actions-Workflow für macOS-Build/Release |
 | `chore(telemetry)` | Sentry, Google Analytics, Plausible und JK-Tracking als No-Ops; Upstream-IDs entfernt |
-| `feat(branding)` | Produktname `Chatbox Cost`, App-ID `dev.chatboxcost.app`, eigene Icons, Fork-Links |
+| `feat(branding)` | Produktname `Chatbox Slim`, App-ID `dev.chatboxslim.app`, eigene Icons, Fork-Links |
 | `fix(data)` | Legacy-User-Data-Verzeichnis wird früh explizit beibehalten |
 | `docs: update CUSTOM_BUILD …` | Doku für öffentlichen Fork aktualisiert |
+| `refactor(branding)` | Produktname auf `Chatbox Slim` fokussiert (Cloud-Entschlackung statt Kosten), Icon ohne `$` |
+| `docs: add fork README` | öffentliche Fork-README mit Unterschieden, Datenschutz, Datenpfad und GPL-Attribution |
 
 > Hinweis: v1.25.1 bringt upstream ein eigenes **Token-Usage-Dashboard**
 > (Settings → Token Usage, `src/shared/token-usage/*`) mit; das ist eine
@@ -125,13 +127,14 @@ Prinzip: **Adapter/Interfaces bleiben, Netzwerk und IDs verschwinden.**
 
 ### Teil D – Eigenes Branding (Commit 8)
 
-- **Produkt/IDs:** `productName: Chatbox Cost`, `appId: dev.chatboxcost.app`,
-  `artifactName: ChatboxCost-${version}-${arch}.${ext}` (Windows analog
-  `ChatboxCost-${version}-${arch}-Setup.${ext}`). `package.json` und
-  `release/app/package.json` führen `name: chatbox-cost`,
-  `productName: Chatbox Cost`. `publish` bleibt entfernt, Auto-Update aus.
-- **Icons:** Eigenes, schlichtes Motiv (Chat-Bubble mit `$`-Münze auf
-  Teal-Blau-Verlauf) aus `assets/icon.svg` / `assets/iconTemplate.svg`.
+- **Produkt/IDs:** `productName: Chatbox Slim`, `appId: dev.chatboxslim.app`,
+  `artifactName: ChatboxSlim-${version}-${arch}.${ext}` (Windows analog
+  `ChatboxSlim-${version}-${arch}-Setup.${ext}`). `package.json` und
+  `release/app/package.json` führen `name: chatbox-slim`,
+  `productName: Chatbox Slim`. `publish` bleibt entfernt, Auto-Update aus.
+- **Icons:** Eigenes, schlichtes Motiv (weiße Chat-Bubble mit schlankem
+  Minus-Balken auf Teal-Blau-Verlauf — Fokus auf Entschlackung statt Kosten)
+  aus `assets/icon.svg` / `assets/iconTemplate.svg`.
   Generator: `python3 scripts/generate-fork-icons.py` (Pillow). Er erzeugt
   `assets/icon.{png,icns,ico}`, `assets/icons/*`, Tray-Templates,
   `icons/*.webp`, Renderer-Icons/Favicons, App-Icon-Picker, Notification-Cover
@@ -140,10 +143,12 @@ Prinzip: **Adapter/Interfaces bleiben, Netzwerk und IDs verschwinden.**
   kann später durch ein professionelles Design ersetzt werden.
 - **UI/Menü/Texte:** Fenstertitel, Splash, Sidebar-/TitleBar-Name, Welcome-Modal,
   About-Seite, Tray-Tooltip, macOS-Menü und Windows-App-Name zeigen
-  `Chatbox Cost`. Menü-/About-/Feedback-/Changelog-Links verweisen auf das
+  `Chatbox Slim`; Paketbeschreibung, HTML-Meta und README stellen die
+  Entschlackung der Chatbox-Cloud-Funktionen in den Vordergrund (Kosten-Chip
+  bleibt als kleines Zusatzfeature erhalten). Menü-/About-/Feedback-/Changelog-Links verweisen auf das
   Fork-Repo (`FORK_REPO_URL` in `src/shared/branding.ts`, aktuell
-  `https://github.com/progger/ChatboxCost` – bei anderem GitHub-Namen dort
-  anpassen). Chat-Exporte tragen `Chatbox Cost` + Fork-URL; Provider-Header
+  `https://github.com/progger/ChatboxSlim` – bei anderem GitHub-Namen dort
+  anpassen). Chat-Exporte tragen `Chatbox Slim` + Fork-URL; Provider-Header
   (`HTTP-Referer`/`X-Title`) nutzen ebenfalls die Fork-Daten.
 - **Nicht geändert:** interne Identifier (`chatbox-databases`, `chatbox-blobs`,
   `config.json`, IPC-Kanäle, Protokoll `chatbox://`, DB-Schemata) bleiben für
@@ -226,10 +231,10 @@ Hinweise:
 
 | Datei | Architektur |
 |---|---|
-| `release/build/ChatboxCost-1.25.1-x64.dmg` | **x64 (Intel)** ← für den MBP 2019 |
-| `release/build/ChatboxCost-1.25.1-x64.zip` | x64 (zip) |
-| `release/build/ChatboxCost-1.25.1-arm64.dmg` | Apple Silicon |
-| `release/build/mac/Chatbox Cost.app` | x64 App (unpacked) |
+| `release/build/ChatboxSlim-1.25.1-x64.dmg` | **x64 (Intel)** ← für den MBP 2019 |
+| `release/build/ChatboxSlim-1.25.1-x64.zip` | x64 (zip) |
+| `release/build/ChatboxSlim-1.25.1-arm64.dmg` | Apple Silicon |
+| `release/build/mac/Chatbox Slim.app` | x64 App (unpacked) |
 
 ### Schnelle Verifikation ohne Volle-Paket-Build
 
@@ -320,7 +325,7 @@ Version ersetzen. Deshalb:
 
 ## 5. Daten (kompatibel mit offizieller App und altem Fork)
 
-Der Fork heißt jetzt `Chatbox Cost` (App-ID `dev.chatboxcost.app`), **nutzt aber
+Der Fork heißt jetzt `Chatbox Slim` (App-ID `dev.chatboxslim.app`), **nutzt aber
 weiterhin das bisherige User-Data-Verzeichnis**. Das ist wichtig, weil Electron
 den Pfad normalerweise aus `productName`/`name` ableitet und die Umbenennung
 sonst alle Chats/Settings/KBs unsichtbar machen würde.
@@ -353,7 +358,7 @@ Regeln:
   bei Bedarf analog `.ce`).
 - Deinstallieren der offiziellen App (Papierkorb) berührt dieses
   Verzeichnis nicht — Daten bleiben.
-- Update vom alten Fork: einfach das neue `Chatbox Cost.app`-Bundle bauen/starten;
+- Update vom alten Fork: einfach das neue `Chatbox Slim.app`-Bundle bauen/starten;
   es findet das bestehende Datenverzeichnis automatisch. Kein manueller Import.
 
 ---
@@ -374,8 +379,8 @@ Verteilen sind ausdrücklich erlaubt, **wenn**:
 
 **Markenrecht ist nicht von der GPL abgedeckt** (GPLv3 §7(e)): Name
 „Chatbox“, Logo/Icons und `chatboxai.app` sind Marken des Upstreams. Der Fork
-ist deshalb als **inoffizieller Fork** gekennzeichnet: `productName: Chatbox Cost`,
-`appId: dev.chatboxcost.app`, eigene Icons (Platzhalter-Motiv, siehe Teil D) und
+ist deshalb als **inoffizieller Fork** gekennzeichnet: `productName: Chatbox Slim`,
+`appId: dev.chatboxslim.app`, eigene Icons (Platzhalter-Motiv, siehe Teil D) und
 Fork-Repo-Links statt `chatboxai.app`. GPL-Attribution bleibt in `LICENSE`,
 `README.md` und dieser Datei erhalten.
 
@@ -394,9 +399,9 @@ per „Run workflow“) macOS x64 (`macos-15-intel`) und arm64 (`macos-15`),
 führt Typecheck + Fork-Tests aus und hängt DMG/ZIP an das GitHub-Release.
 Die Builds sind **nicht notarisiert** (kein Apple-Developer-Zertifikat):
 macOS Gatekeeper warnt beim ersten Start (Rechtsklick → Öffnen bzw.
-`xattr -dr com.apple.quarantine "/Applications/Chatbox Cost.app"`).
+`xattr -dr com.apple.quarantine "/Applications/Chatbox Slim.app"`).
 Die Workflow-Uploads nutzen `release/build/*.dmg` / `*.zip` und passen damit
-weiterhin zu den neuen Artefaktnamen `ChatboxCost-<version>-<arch>.<ext>`.
+weiterhin zu den neuen Artefaktnamen `ChatboxSlim-<version>-<arch>.<ext>`.
 Windows/Linux sind bewusst nicht in der Pipeline (Windows-Signierskript
 `custom_win_sign.js` fehlt im öffentlichen Repo).
 
@@ -405,7 +410,7 @@ Windows/Linux sind bewusst nicht in der Pipeline (Windows-Signierskript
 ```bash
 # Fork auf GitHub anlegen, dann:
 git remote rename origin upstream
-git remote add origin https://github.com/<user>/ChatboxCost.git
+git remote add origin https://github.com/<user>/ChatboxSlim.git
 git push -u origin main
 
 # Release-Build auslösen:
@@ -413,7 +418,7 @@ git tag v1.25.1-fork.1
 git push origin v1.25.1-fork.1
 ```
 
-Falls der GitHub-Owner/Repo-Name von `progger/ChatboxCost` abweicht:
+Falls der GitHub-Owner/Repo-Name von `progger/ChatboxSlim` abweicht:
 `FORK_REPO_SLUG` in `src/shared/branding.ts` anpassen (wird für Menü, About,
 Fehler-/Export-Links und Provider-Header verwendet). Upstream bleibt als
 `upstream` für spätere Rebase-Updates erhalten.
@@ -433,4 +438,4 @@ Fehler-/Export-Links und Provider-Header verwendet). Upstream bleibt als
       Kosten-Chip bei einem echten OpenRouter-Request prüfen)
 - [ ] Optional: Node 22 für saubere Build-Umgebung installieren
 - [ ] Optional: eigenes professionelles Icon-Design statt des schlichten
-      Platzhalter-Motivs aus `assets/icon.svg`
+      Platzhalter-Motivs (Bubble + Minus) aus `assets/icon.svg`
