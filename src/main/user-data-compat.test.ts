@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('electron', () => ({
@@ -14,33 +15,37 @@ import {
   resolveLegacyUserDataPath,
 } from './user-data-compat'
 
+const appDataDir = path.resolve('/appData')
+const appDir = path.join(appDataDir, 'xyz.chatboxapp.app')
+const ceDir = path.join(appDataDir, 'xyz.chatboxapp.ce')
+
 describe('legacy userData compatibility', () => {
   it('prefers the documented official path when both legacy directories exist', () => {
-    const existing = new Set(['/appData/xyz.chatboxapp.app', '/appData/xyz.chatboxapp.ce'])
+    const existing = new Set([appDir, ceDir])
     expect(
       resolveLegacyUserDataPath({
-        appDataDir: '/appData',
+        appDataDir,
         exists: (candidate) => existing.has(candidate),
       })
-    ).toBe('/appData/xyz.chatboxapp.app')
+    ).toBe(appDir)
   })
 
   it('uses the .ce directory when it is the only existing profile', () => {
     expect(
       resolveLegacyUserDataPath({
-        appDataDir: '/appData',
-        exists: (candidate) => candidate === '/appData/xyz.chatboxapp.ce',
+        appDataDir,
+        exists: (candidate) => candidate === ceDir,
       })
-    ).toBe('/appData/xyz.chatboxapp.ce')
+    ).toBe(ceDir)
   })
 
   it('falls back to the documented legacy path on a fresh install', () => {
     expect(
       resolveLegacyUserDataPath({
-        appDataDir: '/appData',
+        appDataDir,
         exists: () => false,
       })
-    ).toBe(`/appData/${DEFAULT_LEGACY_USER_DATA_DIR}`)
+    ).toBe(path.join(appDataDir, DEFAULT_LEGACY_USER_DATA_DIR))
     expect(LEGACY_USER_DATA_DIRS).toEqual(['xyz.chatboxapp.app', 'xyz.chatboxapp.ce'])
   })
 
@@ -49,13 +54,13 @@ describe('legacy userData compatibility', () => {
     const target = applyLegacyUserDataPath({
       argv: ['electron', '.'],
       env: {},
-      appDataDir: '/appData',
+      appDataDir,
       exists: () => false,
       setUserDataPath,
     })
 
-    expect(target).toBe('/appData/xyz.chatboxapp.app')
-    expect(setUserDataPath).toHaveBeenCalledWith('/appData/xyz.chatboxapp.app')
+    expect(target).toBe(appDir)
+    expect(setUserDataPath).toHaveBeenCalledWith(appDir)
   })
 
   it('does not override an explicit isolated profile', () => {
@@ -64,7 +69,7 @@ describe('legacy userData compatibility', () => {
       applyLegacyUserDataPath({
         argv: ['electron', '--user-data-dir=/tmp/profile'],
         env: {},
-        appDataDir: '/appData',
+        appDataDir,
         setUserDataPath,
       })
     ).toBeNull()
@@ -72,7 +77,7 @@ describe('legacy userData compatibility', () => {
       applyLegacyUserDataPath({
         argv: ['electron', '.'],
         env: { CHATBOX_QA: '1' },
-        appDataDir: '/appData',
+        appDataDir,
         setUserDataPath,
       })
     ).toBeNull()
