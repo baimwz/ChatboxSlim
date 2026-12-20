@@ -1,0 +1,106 @@
+name: Build macOS releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  NODE_OPTIONS: --max-old-space-size=8192
+
+jobs:
+  build-macos:
+    name: macOS (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate routes
+        run: node scripts/generate-routes.mjs
+
+      - name: Typecheck and run fork tests
+        run: |
+          node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit
+          (cd packages/chatbox-core && ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json)
+          node --max-old-space-size=8192 ./node_modules/vitest/vitest.mjs run \
+            packages/chatbox-core/src/generation/stream-chunk-processor.test.ts \
+            packages/chatbox-core/src/domain/settings/settings-migrations.test.ts \
+            packages/chatbox-core/src/application/model/provider-catalog.test.ts \
+            src/shared/models/message-cost.test.ts \
+            src/renderer/routes/settings/-messageMeta.test.ts
+
+      - name: Build app
+        run: pnpm run build
+
+      - name: Build macOS speech helper
+        run: pnpm run build:speech-helper
+
+      - name: Package macOS app (unsigned / ad-hoc)
+        env:
+          # No Apple Developer certificate in this fork: x64 is unsigned,
+          # arm64 gets the ad-hoc signature required by Apple Silicon.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          UPDATE_CHANNEL: alpha
+          USE_HARD_LINKS: 'false'
+        run: |
+          pnpm exec electron-builder build \
+            --publish never \
+            --mac dmg zip \
+            --${{ matrix.arch }}
+
+      - name: List release artifacts
+        run: ls -lh release/build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: |
+            release/build/*.dmg
+            release/build/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build-macos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create or update release and upload artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ls -lh artifacts
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes
+          gh release upload "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" --clobber

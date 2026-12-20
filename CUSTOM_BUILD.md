@@ -6,7 +6,7 @@
 > eingearbeitet werden.
 
 Dieser Fork basiert auf `chatboxai/chatbox` v1.25.1 (`main`, Stand Commit
-`4d524f26 "chore: prepare open 1.25.1 release"`) und enthält **fünf eigene
+`4d524f26 "chore: prepare open 1.25.1 release"`) und enthält **sechs eigene
 Commits** auf `main` (Rebase-Stand 2026-12-20):
 
 | Commit-Betreff | Inhalt |
@@ -16,6 +16,7 @@ Commits** auf `main` (Rebase-Stand 2026-12-20):
 | `docs` | diese Datei (`CUSTOM_BUILD.md`) |
 | `build: fix electron-builder …` | electron-builder-Fixes für lokales macOS-Packaging |
 | `build: disable auto-update …` | Auto-Update deaktiviert (Fork wird nie vom Original ersetzt) |
+| `ci: add macOS GitHub Actions …` | GitHub-Actions-Workflow für macOS-Build/Release |
 
 > Hinweis: v1.25.1 bringt upstream ein eigenes **Token-Usage-Dashboard**
 > (Settings → Token Usage, `src/shared/token-usage/*`) mit; das ist eine
@@ -181,20 +182,21 @@ schlagen unter paralleler Last gelegentlich fehl, einzeln laufen sie grün.
 
 ## 3. Upstream-Updates einarbeiten
 
-Das Original liegt als Remote bei (siehe unten) — die eigene Historie ist
-**klein und linear** (5 Commits), daher ist **Rebase** der sauberste Weg:
+Das Original liegt als Remote `upstream` bei (siehe Abschnitt 6) — die
+eigene Historie ist **klein und linear** (6 Commits), daher ist **Rebase**
+der sauberste Weg:
 
 ```bash
 git remote add upstream https://github.com/chatboxai/chatbox.git
 git fetch upstream --tags
 
 git checkout main
-git rebase upstream/main        # unsere 5 Commits oben drauf
+git rebase upstream/main        # unsere 6 Commits oben drauf
 # bei Konflikten: Dateien aus Abschnitt 1 oben prüfen, lösen, git add, git rebase --continue
 ```
 
 Warum Rebase statt Merge? Unsere Änderungen bleiben immer **die letzten
-beiden Commits** — der Fork-Diff gegen Upstream ist immer exakt sichtbar
+sechs Commits** — der Fork-Diff gegen Upstream ist immer exakt sichtbar
 (`git diff upstream/main...main`), und die Cloud-Entfernung muss bei jedem
 Update nur gegen die **neuen** Upstream-Änderungen angepasst werden.
 
@@ -269,10 +271,68 @@ Regeln:
 
 ---
 
-## 6. Offene To-dos
+## 6. Auf GitHub veröffentlichen
+
+### Rechtlicher Rahmen (GPLv3)
+
+Der Upstream-Code steht unter **GPLv3** – Forken, Ändern und öffentliches
+Verteilen sind ausdrücklich erlaubt, **wenn**:
+
+1. `LICENSE` und alle Copyright-Hinweise erhalten bleiben,
+2. Änderungen kenntlich gemacht werden (Git-Historie + diese Datei),
+3. der **komplette korrespondierende Quellcode** derselben Version unter
+   GPLv3 verfügbar ist (öffentliches GitHub-Repo + Link auf Tag/Commit im
+   Release erfüllt das), auch für Binaries (DMG/ZIP),
+4. keine zusätzlichen Nutzungsbeschränkungen/DRM aufgezwungen werden.
+
+**Markenrecht ist nicht von der GPL abgedeckt** (GPLv3 §7(e)): Name
+„Chatbox“, Logo/Icons und `chatboxai.app` sind Marken des Upstreams. Ein
+öffentlicher Fork sollte deshalb deutlich als **inoffizieller Fork**
+gekennzeichnet werden; am sichersten mit eigenem Produktnamen/Icon.
+Aktuell stehen `productName: Chatbox`, `appId: xyz.chatboxapp.app` und die
+Original-Icons in `assets/` – eine Umbenennung ändert aber auch den
+User-Data-Pfad (Daten-Migration nötig).
+
+**Telemetrie vor Veröffentlichung prüfen:** Der Code enthält weiterhin die
+Sentry-DSN und Google-Analytics-ID des Upstreams;
+`allowReportingAndTracking` ist standardmäßig `true`. Öffentliche Builds
+sollten diese Telemetrie deaktivieren/entfernen, damit keine Nutzerdaten an
+die Infrastruktur des Upstreams gehen.
+
+### GitHub Actions
+
+`.github/workflows/build-macos.yml` baut bei jedem Tag `v*` (und manuell
+per „Run workflow“) macOS x64 (`macos-15-intel`) und arm64 (`macos-15`),
+führt Typecheck + Fork-Tests aus und hängt DMG/ZIP an das GitHub-Release.
+Die Builds sind **nicht notarisiert** (kein Apple-Developer-Zertifikat):
+macOS Gatekeeper warnt beim ersten Start (Rechtsklick → Öffnen bzw.
+`xattr -dr com.apple.quarantine /Applications/Chatbox.app`).
+Windows/Linux sind bewusst nicht in der Pipeline (Windows-Signierskript
+`custom_win_sign.js` fehlt im öffentlichen Repo).
+
+### Remote-Setup für den eigenen Fork
+
+```bash
+# Fork auf GitHub anlegen, dann:
+git remote rename origin upstream
+git remote add origin https://github.com/<user>/<repo>.git
+git push -u origin main
+
+# Release-Build auslösen:
+git tag v1.25.1-fork.1
+git push origin v1.25.1-fork.1
+```
+
+Upstream bleibt so als `upstream` für spätere Rebase-Updates erhalten.
+
+---
+
+## 7. Offene To-dos
 
 - [ ] GitHub-Fork erstellen (macht der Nutzer selbst), Remote `origin`
       setzen und `main` pushen
+- [ ] Telemetrie (Sentry/GA) für öffentliche Builds deaktivieren
+- [ ] Optional: Branding (Name/Icon/appId) für öffentlichen Fork anpassen
 - [ ] x64-DMG bauen und auf dem Intel MBP testen (Kosten-Chip bei einem
       echten OpenRouter-Request prüfen)
 - [ ] Optional: Node 22 für saubere Build-Umgebung installieren
